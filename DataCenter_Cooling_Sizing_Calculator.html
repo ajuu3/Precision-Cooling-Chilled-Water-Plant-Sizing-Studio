@@ -204,6 +204,8 @@
       padding: 8px;
       overflow-x: auto;
     }
+    tr.sat-checked { background: var(--green-soft); }
+    .sat-check { width: 16px; height: 16px; accent-color: var(--green); cursor: pointer; }
     @media print {
       aside, .no-print { display: none !important; }
       .layout { grid-template-columns: 1fr; }
@@ -378,7 +380,7 @@
           </div>
         </div>
 
-        <!-- SYSTEM P&ID SCHEMATIC (AT BOTTOM) -->
+        <!-- SYSTEM P&ID SCHEMATIC -->
         <div class="card">
           <div class="card-head">
             <h2>System Piping &amp; Instrumentation Diagram (P&amp;ID)</h2>
@@ -387,6 +389,29 @@
           <div class="pid-wrap">
             <svg id="livePidSvg" viewBox="0 0 1140 490" xmlns="http://www.w3.org/2000/svg" style="width:100%; min-width:750px; height:auto; display:block;"></svg>
           </div>
+        </div>
+
+        <!-- 6-STAGE SAT COMMISSIONING CHECKLIST -->
+        <div class="card">
+          <div class="card-head">
+            <h2>6-Stage Site Acceptance Test (SAT) Commissioning Checklist</h2>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <span class="pill pill-amber" id="satProgressBadge">0 / 6 Verified</span>
+              <button class="btn btn-secondary no-print" onclick="resetSatChecks()">Clear Checks</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:46px; text-align:center;">Pass</th>
+                <th style="width:140px;">Stage</th>
+                <th>Field Test / Activity (Auto-Synced to Sizing)</th>
+                <th>Acceptance Criteria</th>
+              </tr>
+            </thead>
+            <tbody id="satChecklistBody"></tbody>
+          </table>
+          <p class="note">Interactive field protocol dynamically synced to the active pipe header, equipment tags, balancing flow rates, and temperature setpoints above.</p>
         </div>
       </main>
     </div>
@@ -653,9 +678,9 @@
       `).join("");
 
       drawCurve(m3hr, bestPipe.desHead);
-      drawLivePid({
+      const pidData = {
         cityLabel: currentCityLabel,
-        designKw, designTr, chws, chwr, tSup, tRet, roomRh,
+        designKw, designTr, itKw, chws, chwr, tSup, tRet, roomRh,
         mWater, hdrShort: bestPipe.short, hdrVel: bestPipe.v,
         brShort: brPipe.short, desHead: bestPipe.desHead,
         activeCrah, standbyCrah, activePumps, standbyPumps,
@@ -663,7 +688,97 @@
         crahKw: designKw / activeCrah,
         crahCfm: (vSupCfm * (1 + contPct)) / activeCrah,
         crahLs: mWater / activeCrah
+      };
+      drawLivePid(pidData);
+      renderSatChecklist(pidData);
+    }
+
+    const satCheckState = [false, false, false, false, false, false];
+
+    function toggleSatCheck(idx) {
+      satCheckState[idx] = !satCheckState[idx];
+      updateSatProgressUI();
+    }
+
+    function resetSatChecks() {
+      for (let i = 0; i < satCheckState.length; i++) satCheckState[i] = false;
+      document.querySelectorAll(".sat-check").forEach((cb, i) => {
+        cb.checked = false;
+        cb.closest("tr").classList.remove("sat-checked");
       });
+      updateSatProgressUI();
+    }
+
+    function updateSatProgressUI() {
+      const done = satCheckState.filter(Boolean).length;
+      const badge = document.getElementById("satProgressBadge");
+      badge.textContent = done === 6 ? "6 / 6 SAT Ready" : `${done} / 6 Verified`;
+      badge.className = "pill " + (done === 6 ? "pill-green" : "pill-amber");
+      document.querySelectorAll("#satChecklistBody tr").forEach((tr, i) => {
+        tr.classList.toggle("sat-checked", satCheckState[i]);
+      });
+    }
+
+    function renderSatChecklist(d) {
+      const totalPumps = d.activePumps + d.standbyPumps;
+      const totalCrahs = d.activeCrah + d.standbyCrah;
+      const pumpRange = totalPumps === 1 ? "P-01" : `P-01..0${totalPumps}`;
+      const crahRange = totalCrahs === 1 ? "01" : `01..0${totalCrahs}`;
+      const failoverTargets = [
+        d.standbyPumps > 0 ? "P-01" : null,
+        d.standbyCrah > 0 ? "CRAH-01" : null
+      ].filter(Boolean);
+      const failoverActivity = failoverTargets.length > 0
+        ? ` + simulated ${failoverTargets.join(" & ")} trip`
+        : "";
+      const failoverCriteria = failoverTargets.length > 0
+        ? "; standby engages <30 s."
+        : ".";
+
+      const stages = [
+        {
+          stage: "1. Flushing",
+          activity: `Dynamic pipe flushing of ${d.hdrShort} main header & ${d.brShort} branches (CH-01 & CRAH coils bypassed)`,
+          criteria: "Y-strainer (STR-01) clean; zero welding slag or debris before opening coil isolation valves."
+        },
+        {
+          stage: "2. Hydrotest",
+          activity: `Hydrostatic pressure test at 1.5× working pressure (~6 bar min) across ${d.hdrShort}/${d.brShort} piping`,
+          criteria: "Zero pressure decay and zero joint/flange leaks over 2–4 hour hold test."
+        },
+        {
+          stage: "3. Cold Checks",
+          activity: `Motor Megger insulation test, LOTO verification, and 1-sec pump bump test (${pumpRange} @ ${d.motorKwPerPump.toFixed(1)} kW)`,
+          criteria: "Verified shaft rotation matches casing arrow; VFD & breaker trips confirmed."
+        },
+        {
+          stage: "4. Loop Check",
+          activity: `End-to-end BMS calibration of TT-01/02, DPT-01, FS-01, HT-01, and TCV-${crahRange} stroke`,
+          criteria: "Field reference matches BMS HMI (±0.2 °C); FS-01 chiller freeze interlock & fail-safe valve positions verified."
+        },
+        {
+          stage: "5. TAB",
+          activity: `Testing, Adjusting & Balancing of BV-${crahRange} and CRAH-${crahRange} EC fans`,
+          criteria: `Active CRAH branches balanced to ${d.crahLs.toFixed(2)} L/s (±5%) and ~${Math.round(d.crahCfm).toLocaleString()} CFM each.`
+        },
+        {
+          stage: "6. Burn-In & Failover",
+          activity: `Live ${d.itKw.toFixed(0)} kW portable load-bank heat test${failoverActivity}`,
+          criteria: `Supply air holds ${d.tSup.toFixed(1)} °C ± 1 °C; CHWS/R holds ${d.chws.toFixed(1)}/${d.chwr.toFixed(1)} °C${failoverCriteria}`
+        }
+      ];
+
+      document.getElementById("satChecklistBody").innerHTML = stages.map((s, idx) => `
+        <tr class="${satCheckState[idx] ? 'sat-checked' : ''}">
+          <td style="text-align:center;">
+            <input type="checkbox" class="sat-check" ${satCheckState[idx] ? 'checked' : ''} onchange="toggleSatCheck(${idx})" aria-label="Mark ${s.stage} passed" />
+          </td>
+          <td><strong>${s.stage}</strong></td>
+          <td>${s.activity}</td>
+          <td>${s.criteria}</td>
+        </tr>
+      `).join("");
+      updateSatProgressUI();
     }
 
     function drawLivePid(d) {
