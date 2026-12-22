@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>P&ID Reference Diagram — 100 kW Server Room Chilled-Water Loop</title>
+  <style>
+    @page {
+      size: A3 landscape;
+      margin: 8mm;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+    }
+    .sheet {
+      width: 1500px;
+      background: #ffffff;
+      border: 2px solid #0f172a;
+      padding: 12px;
+    }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .sheet { width: 100%; border: 2px solid #0f172a; }
+    }
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <svg viewBox="0 0 1480 960" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
+        </marker>
+        <marker id="arrowSig" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d" />
+        </marker>
+        <!-- Reusable Iso Valve (Horizontal) -->
+        <g id="isoH">
+          <polygon points="-9,-6 0,0 -9,6" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+          <polygon points="9,-6 0,0 9,6" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+          <line x1="0" y1="-8" x2="0" y2="8" stroke="#0f172a" stroke-width="1.6" />
+        </g>
+        <!-- Reusable Iso Valve (Vertical) -->
+        <g id="isoV">
+          <polygon points="-6,-9 0,0 6,-9" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+          <polygon points="-6,9 0,0 6,9" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+          <line x1="-8" y1="0" x2="8" y2="0" stroke="#0f172a" stroke-width="1.6" />
+        </g>
+        <!-- Non-Return Valve (Flow Left -> Right) -->
+        <g id="nrvR">
+          <polygon points="-9,-6 0,0 -9,6" fill="#0f172a" stroke="#0f172a" stroke-width="1.5" />
+          <polygon points="9,-6 0,0 9,6" fill="#ffffff" stroke="#0f172a" stroke-width="1.5" />
+          <line x1="9" y1="-7" x2="9" y2="7" stroke="#0f172a" stroke-width="2" />
+        </g>
+        <!-- 2-Way Control Valve (Horizontal) -->
+        <g id="tcvH">
+          <polygon points="-9,-6 0,0 -9,6" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+          <polygon points="9,-6 0,0 9,6" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+          <line x1="0" y1="0" x2="0" y2="-13" stroke="#0f172a" stroke-width="1.6" />
+          <rect x="-7" y="-23" width="14" height="10" rx="2" fill="#fef3c7" stroke="#0f172a" stroke-width="1.5" />
+          <text x="0" y="-15" text-anchor="middle" font-size="8" font-weight="700" fill="#0f172a">M</text>
+        </g>
+        <!-- Balancing Valve (DRV) -->
+        <g id="bvH">
+          <polygon points="-9,-6 0,0 -9,6" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+          <polygon points="9,-6 0,0 9,6" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+          <line x1="0" y1="0" x2="0" y2="-11" stroke="#0f172a" stroke-width="1.6" />
+          <line x1="-6" y1="-11" x2="6" y2="-11" stroke="#0f172a" stroke-width="2" />
+        </g>
+        <!-- Y-Strainer -->
+        <g id="strainer">
+          <line x1="-10" y1="0" x2="10" y2="0" stroke="#0f172a" stroke-width="2.5" />
+          <line x1="-2" y1="0" x2="-8" y2="11" stroke="#0f172a" stroke-width="2.2" />
+          <line x1="-12" y1="11" x2="-4" y2="11" stroke="#0f172a" stroke-width="2.2" />
+        </g>
+        <!-- Flex Connector -->
+        <g id="flex">
+          <polyline points="-8,0 -5,-5 -2,5 1,-5 4,5 8,0" fill="none" stroke="#0f172a" stroke-width="1.6" />
+        </g>
+        <!-- Centrifugal Pump (Flow Left -> Right) -->
+        <g id="pumpR">
+          <circle cx="0" cy="0" r="16" fill="#eff6ff" stroke="#0f172a" stroke-width="2" />
+          <polygon points="-7,-9 11,0 -7,9" fill="#1d4ed8" />
+        </g>
+      </defs>
+
+      <!-- Outer Inner Frame -->
+      <rect x="4" y="4" width="1472" height="952" fill="none" stroke="#0f172a" stroke-width="1.5" />
+
+      <!-- Zone Dividers (Light architectural zone boxes) -->
+      <rect x="20" y="50" width="260" height="680" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="6,4" />
+      <text x="150" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">ZONE 1: OUTDOOR CHILLER PLANT</text>
+
+      <rect x="295" y="50" width="380" height="680" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="6,4" />
+      <text x="485" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">ZONE 2: CHW PUMP SKID (1+1) &amp; PRESSURIZATION</text>
+
+      <rect x="690" y="50" width="250" height="680" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="6,4" />
+      <text x="815" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">ZONE 3: DN 80 HEADERS</text>
+
+      <rect x="955" y="50" width="505" height="680" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="6,4" />
+      <text x="1207" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">ZONE 4: SERVER ROOM (2+1 CRAH UNITS)</text>
+
+      <!-- Top Header Banner -->
+      <text x="24" y="32" font-size="18" font-weight="700" fill="#0f172a">PIPING &amp; INSTRUMENTATION DIAGRAM (P&amp;ID) — 100 kW SERVER ROOM PRECISION COOLING</text>
+      <text x="1456" y="32" text-anchor="end" font-size="12" font-weight="600" fill="#475569">AUTOCAD REFERENCE SKETCH | DAMMAM DESIGN BASIS (46 °C DB)</text>
+
+      <!-- ===================== ZONE 1: CHILLER ===================== -->
+      <rect x="55" y="230" width="165" height="250" rx="6" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2" />
+      <text x="137" y="315" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">CH-01</text>
+      <text x="137" y="338" text-anchor="middle" font-size="12" font-weight="600" fill="#1e3a8a">Air-Cooled Chiller</text>
+      <text x="137" y="358" text-anchor="middle" font-size="11" fill="#1e3a8a">~130 kW / 37 TR</text>
+      <text x="137" y="378" text-anchor="middle" font-size="11" fill="#1e3a8a">CHWS 7°C / CHWR 12°C</text>
+      <text x="137" y="405" text-anchor="middle" font-size="10" font-style="italic" fill="#334155">(Evaporator Bundle)</text>
+
+      <!-- CHWS Exit from Chiller (y=265) -->
+      <line x1="220" y1="265" x2="320" y2="265" stroke="#1d4ed8" stroke-width="3.5" marker-end="url(#arrowBlue)" />
+      <!-- FS-01 -->
+      <line x1="242" y1="265" x2="242" y2="215" stroke="#15803d" stroke-width="1.3" stroke-dasharray="3,2" />
+      <circle cx="242" cy="198" r="17" fill="#dcfce7" stroke="#15803d" stroke-width="1.6" />
+      <text x="242" y="196" text-anchor="middle" font-size="9.5" font-weight="700" fill="#14532d">FS-01</text>
+      <text x="242" y="207" text-anchor="middle" font-size="7.5" fill="#14532d">Flow Sw</text>
+      <!-- TT-01 -->
+      <line x1="275" y1="265" x2="275" y2="232" stroke="#15803d" stroke-width="1.3" stroke-dasharray="3,2" />
+      <circle cx="275" cy="215" r="15" fill="#ffffff" stroke="#0f172a" stroke-width="1.5" />
+      <text x="275" y="213" text-anchor="middle" font-size="9" font-weight="700">TT-01</text>
+      <text x="275" y="223" text-anchor="middle" font-size="7.5">7°C</text>
+      <!-- PG-01 + Iso -->
+      <use href="#isoH" x="303" y="265" />
+      <text x="245" y="282" font-size="10" font-weight="700" fill="#1d4ed8">CHWS (7°C)</text>
+
+      <!-- CHWR Return into Chiller (y=585 -> goes up to 440 into chiller) -->
+      <polyline points="990,585 110,585 110,480" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-dasharray="10,5" marker-end="url(#arrowRed)" />
+      <text x="255" y="604" font-size="10.5" font-weight="700" fill="#dc2626">CHWR (12°C) — DN 80 Return Header</text>
+      <!-- Chiller Return Iso + Strainer + TT-02 + PG-02 -->
+      <use href="#isoV" x="110" y="555" />
+      <use href="#strainer" x="145" y="585" />
+      <text x="145" y="608" text-anchor="middle" font-size="9.5" font-weight="700">STR-01</text>
+      <!-- TT-02 -->
+      <line x1="110" y1="510" x2="72" y2="510" stroke="#15803d" stroke-width="1.3" stroke-dasharray="3,2" />
+      <circle cx="54" cy="510" r="16" fill="#ffffff" stroke="#0f172a" stroke-width="1.5" />
+      <text x="54" y="508" text-anchor="middle" font-size="9" font-weight="700">TT-02</text>
+      <text x="54" y="518" text-anchor="middle" font-size="7.5">12°C</text>
+      <!-- PG-02 -->
+      <line x1="110" y1="530" x2="145" y2="530" stroke="#0f172a" stroke-width="1.2" />
+      <circle cx="159" cy="530" r="12" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" />
+      <text x="159" y="533" text-anchor="middle" font-size="8.5" font-weight="700">PG-02</text>
+
+      <!-- ===================== ZONE 2: PUMP SKID (1+1) ===================== -->
+      <!-- Suction Split Header at x=335 (y=200 to y=330) -->
+      <line x1="335" y1="200" x2="335" y2="330" stroke="#1d4ed8" stroke-width="3.5" />
+      <line x1="320" y1="265" x2="335" y2="265" stroke="#1d4ed8" stroke-width="3.5" />
+
+      <!-- Pressurization / Expansion Tank / AAV / Makeup on Suction Header (y=330 down to 470) -->
+      <line x1="335" y1="330" x2="335" y2="455" stroke="#1d4ed8" stroke-width="2.5" />
+      <!-- Expansion Tank -->
+      <line x1="335" y1="455" x2="385" y2="455" stroke="#1d4ed8" stroke-width="2.2" />
+      <use href="#isoH" x="360" y="455" />
+      <rect x="385" y="425" width="44" height="60" rx="18" fill="#e0f2fe" stroke="#0f172a" stroke-width="1.8" />
+      <line x1="385" y1="455" x2="429" y2="455" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="3,2" />
+      <text x="407" y="445" text-anchor="middle" font-size="9" font-weight="700">EXP</text>
+      <text x="407" y="472" text-anchor="middle" font-size="9" font-weight="700">TANK</text>
+      <!-- AAV (Air Vent) at top of suction header -->
+      <line x1="335" y1="200" x2="335" y2="145" stroke="#1d4ed8" stroke-width="2" />
+      <rect x="326" y="128" width="18" height="17" fill="#fef9c3" stroke="#0f172a" stroke-width="1.4" />
+      <text x="335" y="121" text-anchor="middle" font-size="9.5" font-weight="700">AAV</text>
+      <!-- Makeup Water + PRV -->
+      <line x1="335" y1="395" x2="425" y2="395" stroke="#0284c7" stroke-width="2" stroke-dasharray="4,2" />
+      <use href="#nrvR" x="372" y="395" />
+      <text x="432" y="399" font-size="9.5" font-weight="700" fill="#0369a1">Makeup Water + BFP</text>
+      <line x1="335" y1="510" x2="385" y2="510" stroke="#0f172a" stroke-width="1.8" />
+      <line x1="335" y1="455" x2="335" y2="510" stroke="#1d4ed8" stroke-width="2" />
+      <text x="392" y="514" font-size="9.5" font-weight="700">PRV (Drain)</text>
+
+      <!-- Pump Branch 1: P-01 (Lead) at y=200 -->
+      <line x1="335" y1="200" x2="640" y2="200" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrowBlue)" />
+      <use href="#isoH" x="368" y="200" />
+      <use href="#strainer" x="402" y="200" />
+      <use href="#flex" x="432" y="200" />
+      <use href="#pumpR" x="470" y="200" />
+      <use href="#flex" x="508" y="200" />
+      <use href="#nrvR" x="546" y="200" />
+      <use href="#isoH" x="585" y="200" />
+      <text x="470" y="232" text-anchor="middle" font-size="10.5" font-weight="700">P-01 (Lead)</text>
+      <text x="470" y="244" text-anchor="middle" font-size="9" fill="#334155">KSB Etanorm 2.2 kW</text>
+      <text x="546" y="185" text-anchor="middle" font-size="9" font-weight="700">NRV-01</text>
+      <!-- VFD-P1 -->
+      <rect x="444" y="122" width="52" height="24" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.6" />
+      <text x="470" y="138" text-anchor="middle" font-size="10" font-weight="700" fill="#14532d">VFD-P1</text>
+      <line x1="470" y1="146" x2="470" y2="184" stroke="#15803d" stroke-width="1.4" stroke-dasharray="3,2" />
+
+      <!-- Pump Branch 2: P-02 (Standby) at y=330 -->
+      <line x1="335" y1="330" x2="640" y2="330" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrowBlue)" />
+      <use href="#isoH" x="368" y="330" />
+      <use href="#strainer" x="402" y="330" />
+      <use href="#flex" x="432" y="330" />
+      <use href="#pumpR" x="470" y="330" />
+      <use href="#flex" x="508" y="330" />
+      <use href="#nrvR" x="546" y="330" />
+      <use href="#isoH" x="585" y="330" />
+      <text x="470" y="362" text-anchor="middle" font-size="10.5" font-weight="700">P-02 (Standby)</text>
+      <text x="470" y="374" text-anchor="middle" font-size="9" fill="#334155">KSB Etanorm 2.2 kW</text>
+      <text x="546" y="315" text-anchor="middle" font-size="9" font-weight="700">NRV-02</text>
+      <!-- VFD-P2 -->
+      <rect x="444" y="268" width="52" height="24" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.6" />
+      <text x="470" y="284" text-anchor="middle" font-size="10" font-weight="700" fill="#14532d">VFD-P2</text>
+      <line x1="470" y1="292" x2="470" y2="314" stroke="#15803d" stroke-width="1.4" stroke-dasharray="3,2" />
+
+      <!-- Discharge Header Join at x=640 -->
+      <line x1="640" y1="200" x2="640" y2="330" stroke="#1d4ed8" stroke-width="3.5" />
+      <!-- PG-03 on Discharge -->
+      <line x1="640" y1="230" x2="612" y2="230" stroke="#0f172a" stroke-width="1.2" />
+      <circle cx="598" cy="230" r="12" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" />
+      <text x="598" y="233" text-anchor="middle" font-size="8.5" font-weight="700">PG-03</text>
+
+      <!-- ===================== ZONE 3: DN 80 HEADERS & DPT-01 ===================== -->
+      <!-- Main DN 80 Supply Header (y=265 -> x=990) -->
+      <line x1="640" y1="265" x2="990" y2="265" stroke="#1d4ed8" stroke-width="4" marker-end="url(#arrowBlue)" />
+      <text x="830" y="238" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">DN 80 CHWS Header</text>
+      <text x="830" y="252" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1d4ed8">(7°C, 6.091 L/s, 1.28 m/s)</text>
+
+      <!-- DPT-01 Bridged between Supply (y=265) and Return (y=585) at x=770 -->
+      <line x1="770" y1="265" x2="770" y2="405" stroke="#0f172a" stroke-width="1.6" />
+      <line x1="770" y1="445" x2="770" y2="585" stroke="#0f172a" stroke-width="1.6" />
+      <circle cx="770" cy="425" r="21" fill="#dcfce7" stroke="#15803d" stroke-width="2" />
+      <text x="770" y="422" text-anchor="middle" font-size="10" font-weight="700" fill="#14532d">DPT-01</text>
+      <text x="770" y="434" text-anchor="middle" font-size="7.5" fill="#14532d">Diff Press</text>
+      <!-- Signal from DPT-01 back to VFD-P1/P2 -->
+      <polyline points="749,425 710,425 710,105 470,105 470,122" fill="none" stroke="#15803d" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arrowSig)" />
+      <line x1="710" y1="280" x2="496" y2="280" stroke="#15803d" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#arrowSig)" />
+      <text x="605" y="98" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803d">BMS Loop: DPT-01 → Pump VFD Speed Control</text>
+
+      <!-- Minimum Flow Auto-Bypass Valve at x=890 -->
+      <line x1="890" y1="265" x2="890" y2="585" stroke="#64748b" stroke-width="2" stroke-dasharray="4,3" />
+      <use href="#isoV" x="890" y="425" />
+      <text x="890" y="460" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">Auto-Bypass</text>
+      <text x="890" y="472" text-anchor="middle" font-size="8.5" fill="#475569">(Min Chiller Flow)</text>
+
+      <!-- ===================== ZONE 4: 2+1 CRAH UNITS (DN 50 BRANCHES) ===================== -->
+      <!-- Supply Vertical Manifold at x=990 (y=170 to y=470) -->
+      <line x1="990" y1="170" x2="990" y2="470" stroke="#1d4ed8" stroke-width="3.5" />
+      <!-- Return Vertical Manifold at x=1380 (y=210 to y=585) -> goes to bottom CHWR line -->
+      <line x1="1380" y1="210" x2="1380" y2="585" stroke="#dc2626" stroke-width="3.5" stroke-dasharray="10,5" />
+      <line x1="1380" y1="585" x2="990" y2="585" stroke="#dc2626" stroke-width="3.5" stroke-dasharray="10,5" marker-end="url(#arrowRed)" />
+
+      <!-- CRAH-01 (y_sup=170, y_ret=210) -->
+      <line x1="990" y1="170" x2="1110" y2="170" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#arrowBlue)" />
+      <use href="#isoH" x="1035" y="170" />
+      <text x="1035" y="156" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">DN 50</text>
+      <rect x="1110" y="140" width="120" height="95" rx="5" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2" />
+      <text x="1170" y="165" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">CRAH-01</text>
+      <text x="1170" y="182" text-anchor="middle" font-size="9.5" fill="#334155">Active (63.75 kW)</text>
+      <text x="1170" y="196" text-anchor="middle" font-size="9" fill="#334155">9,240 CFM | 3.05 L/s</text>
+      <text x="1170" y="218" text-anchor="middle" font-size="8.5" font-weight="600" fill="#15803d">TT-A1 (22°C) / TT-R1 (34°C)</text>
+      <!-- Return from CRAH-01 -->
+      <line x1="1230" y1="210" x2="1380" y2="210" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="8,4" marker-end="url(#arrowRed)" />
+      <use href="#tcvH" x="1272" y="210" />
+      <text x="1272" y="232" text-anchor="middle" font-size="9" font-weight="700">TCV-01</text>
+      <use href="#bvH" x="1315" y="210" />
+      <text x="1315" y="232" text-anchor="middle" font-size="9" font-weight="700">BV-01</text>
+      <use href="#isoH" x="1352" y="210" />
+      <!-- Signal from CRAH-01 to TCV-01 -->
+      <polyline points="1170,140 1170,122 1272,122 1272,187" fill="none" stroke="#15803d" stroke-width="1.3" stroke-dasharray="4,2" marker-end="url(#arrowSig)" />
+
+      <!-- CRAH-02 (y_sup=320, y_ret=360) -->
+      <line x1="990" y1="320" x2="1110" y2="320" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#arrowBlue)" />
+      <use href="#isoH" x="1035" y="320" />
+      <text x="1035" y="306" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">DN 50</text>
+      <rect x="1110" y="290" width="120" height="95" rx="5" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2" />
+      <text x="1170" y="315" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">CRAH-02</text>
+      <text x="1170" y="332" text-anchor="middle" font-size="9.5" fill="#334155">Active (63.75 kW)</text>
+      <text x="1170" y="346" text-anchor="middle" font-size="9" fill="#334155">9,240 CFM | 3.05 L/s</text>
+      <text x="1170" y="368" text-anchor="middle" font-size="8.5" font-weight="600" fill="#15803d">TT-A2 (22°C) / TT-R2 (34°C)</text>
+      <!-- Return from CRAH-02 -->
+      <line x1="1230" y1="360" x2="1380" y2="360" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="8,4" marker-end="url(#arrowRed)" />
+      <use href="#tcvH" x="1272" y="360" />
+      <text x="1272" y="382" text-anchor="middle" font-size="9" font-weight="700">TCV-02</text>
+      <use href="#bvH" x="1315" y="360" />
+      <text x="1315" y="382" text-anchor="middle" font-size="9" font-weight="700">BV-02</text>
+      <use href="#isoH" x="1352" y="360" />
+      <!-- Signal from CRAH-02 to TCV-02 -->
+      <polyline points="1170,290 1170,272 1272,272 1272,337" fill="none" stroke="#15803d" stroke-width="1.3" stroke-dasharray="4,2" marker-end="url(#arrowSig)" />
+
+      <!-- CRAH-03 (Standby) (y_sup=470, y_ret=510) -->
+      <line x1="990" y1="470" x2="1110" y2="470" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#arrowBlue)" />
+      <use href="#isoH" x="1035" y="470" />
+      <text x="1035" y="456" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">DN 50</text>
+      <rect x="1110" y="440" width="120" height="95" rx="5" fill="#f1f5f9" stroke="#475569" stroke-width="2" stroke-dasharray="5,3" />
+      <text x="1170" y="465" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">CRAH-03</text>
+      <text x="1170" y="482" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b45309">N+1 STANDBY</text>
+      <text x="1170" y="496" text-anchor="middle" font-size="9" fill="#334155">63.75 kW | 9,240 CFM</text>
+      <text x="1170" y="518" text-anchor="middle" font-size="8.5" font-weight="600" fill="#15803d">TT-A3 / TT-R3</text>
+      <!-- Return from CRAH-03 -->
+      <line x1="1230" y1="510" x2="1380" y2="510" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="8,4" marker-end="url(#arrowRed)" />
+      <use href="#tcvH" x="1272" y="510" />
+      <text x="1272" y="532" text-anchor="middle" font-size="9" font-weight="700">TCV-03</text>
+      <use href="#bvH" x="1315" y="510" />
+      <text x="1315" y="532" text-anchor="middle" font-size="9" font-weight="700">BV-03</text>
+      <use href="#isoH" x="1352" y="510" />
+      <!-- Signal from CRAH-03 to TCV-03 -->
+      <polyline points="1170,440 1170,422 1272,422 1272,487" fill="none" stroke="#15803d" stroke-width="1.3" stroke-dasharray="4,2" marker-end="url(#arrowSig)" />
+
+      <!-- Room Humidity Sensor HT-01 -->
+      <circle cx="1170" cy="645" r="22" fill="#dcfce7" stroke="#15803d" stroke-width="1.8" />
+      <text x="1170" y="642" text-anchor="middle" font-size="10" font-weight="700" fill="#14532d">HT-01</text>
+      <text x="1170" y="655" text-anchor="middle" font-size="8" fill="#14532d">40–60% RH</text>
+      <text x="1202" y="649" font-size="10.5" font-weight="600" fill="#334155">Room Humidity Sensor (ASHRAE TC 9.9)</text>
+
+      <!-- ===================== BOTTOM LEGEND, TEXT KEY & TITLE BLOCK ===================== -->
+      <!-- 1. Symbol Legend Box (x=20..565) -->
+      <rect x="20" y="750" width="545" height="190" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+      <text x="32" y="772" font-size="12.5" font-weight="700" fill="#0f172a">SYMBOL LEGEND &amp; LINE TYPES</text>
+      <line x1="20" y1="780" x2="565" y2="780" stroke="#0f172a" stroke-width="1" />
+
+      <!-- Col 1: Lines & Pump -->
+      <line x1="34" y1="806" x2="78" y2="806" stroke="#1d4ed8" stroke-width="3.5" />
+      <text x="88" y="810" font-size="10.5">CHWS (7°C Supply)</text>
+      <line x1="34" y1="836" x2="78" y2="836" stroke="#dc2626" stroke-width="3.5" stroke-dasharray="8,4" />
+      <text x="88" y="840" font-size="10.5">CHWR (12°C Return)</text>
+      <line x1="34" y1="866" x2="78" y2="866" stroke="#15803d" stroke-width="1.6" stroke-dasharray="5,3" />
+      <text x="88" y="870" font-size="10.5">BMS Signal / Control</text>
+      <use href="#flex" x="56" y="896" />
+      <text x="88" y="900" font-size="10.5">Flexible Connector</text>
+      <use href="#strainer" x="56" y="924" />
+      <text x="88" y="928" font-size="10.5">STR (Y-Strainer)</text>
+
+      <!-- Col 2: Valves & Instruments -->
+      <use href="#isoH" x="265" y="806" />
+      <text x="288" y="810" font-size="10.5">Isolation / Butterfly Valve</text>
+      <use href="#nrvR" x="265" y="836" />
+      <text x="288" y="840" font-size="10.5">NRV (Non-Return / Check Valve)</text>
+      <use href="#tcvH" x="265" y="872" />
+      <text x="288" y="874" font-size="10.5">TCV (2-Way Motorized Valve)</text>
+      <use href="#bvH" x="265" y="904" />
+      <text x="288" y="906" font-size="10.5">BV (Balancing Valve / DRV)</text>
+      <circle cx="265" cy="927" r="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.4" />
+      <text x="265" y="930" text-anchor="middle" font-size="7" font-weight="700">TT</text>
+      <text x="288" y="931" font-size="10.5">Instrument Bubble (TT/DPT/FS/HT)</text>
+
+      <!-- 2. Abbreviations & Text Legend Box (x=577..990) -->
+      <rect x="577" y="750" width="413" height="190" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+      <text x="589" y="772" font-size="12.5" font-weight="700" fill="#0f172a">ABBREVIATIONS &amp; TEXT LEGEND</text>
+      <line x1="577" y1="780" x2="990" y2="780" stroke="#0f172a" stroke-width="1" />
+
+      <text x="589" y="802" font-size="9.6"><tspan font-weight="700">CHWS/R:</tspan> Chilled Water Supply/Return</text>
+      <text x="589" y="820" font-size="9.6"><tspan font-weight="700">CRAH:</tspan> Computer Room Air Handler</text>
+      <text x="589" y="838" font-size="9.6"><tspan font-weight="700">BMS:</tspan> Building Management System</text>
+      <text x="589" y="856" font-size="9.6"><tspan font-weight="700">VFD:</tspan> Variable Frequency Drive</text>
+      <text x="589" y="874" font-size="9.6"><tspan font-weight="700">DPT:</tspan> Diff. Pressure Transmitter</text>
+      <text x="589" y="892" font-size="9.6"><tspan font-weight="700">TT / HT:</tspan> Temp / Humidity Transmitter</text>
+      <text x="589" y="910" font-size="9.6"><tspan font-weight="700">FS / PG:</tspan> Flow Switch / Pressure Gauge</text>
+      <text x="589" y="928" font-size="9.6"><tspan font-weight="700">DN:</tspan> Nominal Pipe Diameter (mm)</text>
+
+      <text x="795" y="802" font-size="9.6"><tspan font-weight="700">TCV:</tspan> Temp. Control Valve</text>
+      <text x="795" y="820" font-size="9.6"><tspan font-weight="700">BV:</tspan> Balancing Valve (DRV)</text>
+      <text x="795" y="838" font-size="9.6"><tspan font-weight="700">NRV:</tspan> Non-Return Valve</text>
+      <text x="795" y="856" font-size="9.6"><tspan font-weight="700">STR:</tspan> Y-Strainer</text>
+      <text x="795" y="874" font-size="9.6"><tspan font-weight="700">AAV:</tspan> Automatic Air Vent</text>
+      <text x="795" y="892" font-size="9.6"><tspan font-weight="700">PRV:</tspan> Pressure Relief Valve</text>
+      <text x="795" y="910" font-size="9.6"><tspan font-weight="700">BFP:</tspan> Backflow Preventer</text>
+      <text x="795" y="928" font-size="9.6"><tspan font-weight="700">SHR / TR:</tspan> Sensible Ratio / Ton Refrig.</text>
+
+      <!-- 3. Title Block (x=1002..1460) -->
+      <rect x="1002" y="750" width="458" height="190" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6" />
+      <line x1="1002" y1="780" x2="1460" y2="780" stroke="#0f172a" stroke-width="1" />
+      <line x1="1002" y1="860" x2="1460" y2="860" stroke="#0f172a" stroke-width="1" />
+      <line x1="1232" y1="860" x2="1232" y2="940" stroke="#0f172a" stroke-width="1" />
+      <text x="1014" y="772" font-size="12.5" font-weight="700">DESIGN SUMMARY &amp; DRAWING TITLE BLOCK</text>
+      <text x="1014" y="802" font-size="10.5" font-weight="700">Project: 100 kW Server Room Precision Cooling (Dammam)</text>
+      <text x="1014" y="822" font-size="10">Cooling: 127.49 kW (36.25 TR) | Airflow: 16,803 CFM | SHR: 0.990</text>
+      <text x="1014" y="842" font-size="10">Water Duty: 6.091 L/s (96.54 GPM) @ 18.32 m | KSB Etanorm 50-32-160</text>
+      <text x="1014" y="882" font-size="10"><tspan font-weight="700">Drawn By:</tspan> Ajsal Nizar</text>
+      <text x="1014" y="902" font-size="10"><tspan font-weight="700">Scale:</tspan> NTS (Schematic)</text>
+      <text x="1014" y="922" font-size="10"><tspan font-weight="700">Sheet:</tspan> M-PID-01 (A3)</text>
+      <text x="1244" y="882" font-size="10"><tspan font-weight="700">Piping:</tspan> DN 80 Header / DN 50 Branch</text>
+      <text x="1244" y="902" font-size="10"><tspan font-weight="700">Redundancy:</tspan> 2+1 CRAH / 1+1 Pumps</text>
+      <text x="1244" y="922" font-size="10"><tspan font-weight="700">Rev:</tspan> 00 (For AutoCAD Drafting)</text>
+    </svg>
+  </div>
+</body>
+</html>

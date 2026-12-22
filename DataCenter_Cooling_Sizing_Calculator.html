@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Precision Cooling &amp; Chilled-Water Plant Sizing Studio</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      padding: 18px;
+    }
+    .container { max-width: 1340px; margin: 0 auto; }
+    header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 16px 22px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.25rem; font-weight: 700; }
+    header p { font-size: 0.84rem; color: #cbd5e1; margin-top: 3px; }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .layout {
+      display: grid;
+      grid-template-columns: 345px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    .card-head h2 { font-size: 0.96rem; font-weight: 700; color: #1e3a8a; }
+    .city-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    .city-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .city-row input {
+      flex: 1;
+      padding: 7px 9px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 0.86rem;
+      background: #ffffff;
+    }
+    .city-status {
+      font-size: 0.76rem;
+      margin-top: 6px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .city-status.ok { color: var(--green); font-weight: 600; }
+    .city-status.err { color: var(--red); font-weight: 600; }
+    .group-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 11px 0 6px;
+    }
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+      font-weight: 600;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: var(--ink);
+      background: #f8fafc;
+    }
+    .field input:focus, .field select:focus {
+      outline: 2px solid #93c5fd;
+      background: #ffffff;
+      border-color: var(--blue);
+    }
+    details.adv-box {
+      margin-top: 12px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 10px;
+    }
+    details.adv-box summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      user-select: none;
+    }
+    details.adv-box[open] summary { margin-bottom: 8px; color: #1e3a8a; }
+    .btn {
+      padding: 7px 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--blue); color: #ffffff; }
+    .btn-secondary { background: #e2e8f0; color: var(--ink); }
+    .btn-dark { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 760px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      padding: 11px 13px;
+    }
+    .kpi .label { font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .kpi .val { font-size: 1.22rem; font-weight: 700; margin-top: 2px; color: var(--ink); }
+    .kpi .sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 7px 9px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; font-size: 0.78rem; }
+    tr.selected-row { background: var(--green-soft); font-weight: 600; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .pill-green { background: var(--green-soft); color: var(--green); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); }
+    .pill-red { background: var(--red-soft); color: var(--red); }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 760px) { .two-col { grid-template-columns: 1fr; } }
+    .note { font-size: 0.8rem; color: var(--muted); margin-top: 7px; }
+    .summary-box {
+      background: var(--blue-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: #1e3a8a;
+    }
+    .pid-wrap {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 8px;
+      overflow-x: auto;
+    }
+    @media print {
+      aside, .no-print { display: none !important; }
+      .layout { grid-template-columns: 1fr; }
+      body { background: #ffffff; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Precision Cooling &amp; Chilled-Water Plant Sizing Studio</h1>
+        <p>Fetch city dry-bulb &amp; wet-bulb climate data, size ASHRAE TC 9.9 loads &amp; CHW hydraulics, customize CRAH/pump redundancy, and generate your P&amp;ID</p>
+      </div>
+      <div class="header-actions no-print">
+        <button class="btn btn-dark" onclick="window.print()">Print / Save PDF</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- INPUTS SIDEBAR -->
+      <aside class="card">
+        <div class="card-head"><h2>1. Location &amp; System Inputs</h2></div>
+
+        <!-- City Climate Lookup -->
+        <div class="city-box">
+          <label style="font-size:0.78rem; font-weight:700; color:#1e3a8a;">City Climate Lookup (Auto-Fetches DB / WB / RH)</label>
+          <div class="city-row">
+            <input id="cityInput" type="text" value="Dammam" placeholder="Enter any city (e.g. Riyadh, Dubai, Kochi)" onkeydown="if(event.key==='Enter') fetchCityClimate();" />
+            <button class="btn btn-primary" id="fetchBtn" onclick="fetchCityClimate()">Fetch</button>
+          </div>
+          <div id="cityStatus" class="city-status">Using Dammam ASHRAE baseline (click Fetch for live 8,760-hr Open-Meteo data).</div>
+        </div>
+
+        <div class="group-title">Core Sizing Parameters</div>
+        <div class="field-grid">
+          <div class="field"><label>Server IT Load (kW)</label><input id="itKw" type="number" min="5" step="5" value="100" /></div>
+          <div class="field"><label>Main Pipe Run (m)</label><input id="hdrLen" type="number" min="10" step="5" value="60" /></div>
+          <div class="field"><label>Room Length (m)</label><input id="lenM" type="number" min="3" step="0.5" value="10" /></div>
+          <div class="field"><label>Room Width (m)</label><input id="widM" type="number" min="3" step="0.5" value="8" /></div>
+          <div class="field"><label>CHW Supply (°C)</label><input id="chws" type="number" step="0.5" value="7.0" /></div>
+          <div class="field"><label>CHW Return (°C)</label><input id="chwr" type="number" step="0.5" value="12.0" /></div>
+        </div>
+
+        <div class="group-title">Equipment Configuration (CRAH &amp; Pumps)</div>
+        <div class="field-grid">
+          <div class="field">
+            <label>Active CRAH Units</label>
+            <select id="activeCrah">
+              <option value="1">1 Active CRAH</option>
+              <option value="2" selected>2 Active CRAHs</option>
+              <option value="3">3 Active CRAHs</option>
+              <option value="4">4 Active CRAHs</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Standby CRAH (N+1)</label>
+            <select id="standbyCrah">
+              <option value="0">0 Standby</option>
+              <option value="1" selected>1 Standby (N+1)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Active Pumps</label>
+            <select id="activePumps">
+              <option value="1" selected>1 Active Pump</option>
+              <option value="2">2 Active Pumps</option>
+              <option value="3">3 Active Pumps</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Standby Pump (N+1)</label>
+            <select id="standbyPumps">
+              <option value="0">0 Standby</option>
+              <option value="1" selected>1 Standby (N+1)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="group-title">Outdoor &amp; Room Air Conditions</div>
+        <div class="field-grid">
+          <div class="field"><label>Peak Dry-Bulb (°C)</label><input id="oaDbPeak" type="number" step="0.1" value="46.0" /></div>
+          <div class="field"><label>Room Supply (°C)</label><input id="tSup" type="number" step="0.5" value="22.0" /></div>
+          <div class="field"><label>Humid Peak DB (°C)</label><input id="oaDbHumid" type="number" step="0.1" value="34.3" /></div>
+          <div class="field"><label>Humid Peak WB (°C)</label><input id="oaWbHumid" type="number" step="0.1" value="28.8" /></div>
+        </div>
+
+        <details class="adv-box">
+          <summary>Advanced Assumptions (Envelope, Fans, Drops)</summary>
+          <div class="field-grid">
+            <div class="field"><label>UPS Heat (kW)</label><input id="upsKw" type="number" step="0.5" value="6" /></div>
+            <div class="field"><label>Room Height (m)</label><input id="htM" type="number" step="0.1" value="3.5" /></div>
+            <div class="field"><label>Lighting (W/m²)</label><input id="lightWm2" type="number" step="1" value="12" /></div>
+            <div class="field"><label>Engineers (Count)</label><input id="people" type="number" step="1" value="2" /></div>
+            <div class="field"><label>Outdoor Air (ACH)</label><input id="ach" type="number" step="0.05" value="0.3" /></div>
+            <div class="field"><label>Room RH (%)</label><input id="roomRh" type="number" step="1" value="50" /></div>
+            <div class="field"><label>Room Return (°C)</label><input id="tRet" type="number" step="0.5" value="34.0" /></div>
+            <div class="field"><label>CRAH Fan Heat (%)</label><input id="fanPct" type="number" step="1" value="5" /></div>
+            <div class="field"><label>Contingency (%)</label><input id="contPct" type="number" step="1" value="10" /></div>
+            <div class="field"><label>Index Branch (m)</label><input id="brLen" type="number" step="2" value="16" /></div>
+            <div class="field"><label>Equip. Drops (kPa)</label><input id="eqKpa" type="number" step="5" value="120" /></div>
+            <div class="field"><label>Pump Eff. (%)</label><input id="pumpEff" type="number" step="1" value="68" /></div>
+          </div>
+        </details>
+
+        <div style="margin-top:12px;">
+          <button class="btn btn-secondary" style="width:100%;" onclick="resetDefaults()">Reset All Values</button>
+        </div>
+      </aside>
+
+      <!-- MAIN RESULTS -->
+      <main>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="label">Design Cooling Load</div>
+            <div class="val" id="kpiCapKw">--</div>
+            <div class="sub" id="kpiCapTr">-- TR</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Airflow &amp; SHR</div>
+            <div class="val" id="kpiAir">--</div>
+            <div class="sub" id="kpiShr">SHR --</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Total CHW Flow</div>
+            <div class="val" id="kpiFlowLs">--</div>
+            <div class="sub" id="kpiFlowGpm">-- GPM | -- m³/hr</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Header &amp; Per-Pump Motor</div>
+            <div class="val" id="kpiHead">--</div>
+            <div class="sub" id="kpiMotor">-- kW IEC / pump</div>
+          </div>
+        </div>
+
+        <!-- PIPE SIZING TABLE -->
+        <div class="card">
+          <div class="card-head"><h2>Main Header Pipe Sizing (ASHRAE 1.2–2.4 m/s Target)</h2></div>
+          <table>
+            <thead>
+              <tr>
+                <th>Pipe Size (DN / NPS)</th>
+                <th>Inside Dia (mm)</th>
+                <th>Velocity (m/s)</th>
+                <th>Friction Factor (f)</th>
+                <th>Header Loss (m)</th>
+                <th>Total Design Head (m)</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="pipeTableBody"></tbody>
+          </table>
+          <p class="note">Closed-loop static elevation = 0 m. Darcy–Weisbach friction (&epsilon; = 0.045 mm) + fittings (&Sigma;<em>K</em> = 13.0 header, &Sigma;<em>K</em> = 4.4 branch) + equipment drops + 15% head safety margin.</p>
+        </div>
+
+        <!-- LOAD BREAKDOWN & PUMP CURVE -->
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head"><h2>Cooling Load Breakdown</h2></div>
+            <table>
+              <thead><tr><th>Load Component</th><th>Sensible (kW)</th><th>Latent (kW)</th></tr></thead>
+              <tbody id="loadTableBody"></tbody>
+            </table>
+            <p class="note" id="crahSplitNote"></p>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>Selected Pump Duty &amp; System Curve</h2></div>
+            <div class="summary-box" id="selectionSummary"></div>
+            <svg id="curveSvg" viewBox="0 0 460 215" style="width:100%; margin-top:10px; border:1px solid #e2e8f0; border-radius:6px; background:#f8fafc;"></svg>
+            <p class="note">System resistance follows <em>H</em> &prop; <em>Q</em><sup>2</sup> across the total plant flow.</p>
+          </div>
+        </div>
+
+        <!-- SYSTEM P&ID SCHEMATIC (AT BOTTOM) -->
+        <div class="card">
+          <div class="card-head">
+            <h2>System Piping &amp; Instrumentation Diagram (P&amp;ID)</h2>
+            <button class="btn btn-primary no-print" onclick="downloadPidSvg()">Download P&amp;ID (.svg)</button>
+          </div>
+          <div class="pid-wrap">
+            <svg id="livePidSvg" viewBox="0 0 1140 490" xmlns="http://www.w3.org/2000/svg" style="width:100%; min-width:750px; height:auto; display:block;"></svg>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    let currentCityLabel = "Dammam, Saudi Arabia";
+
+    function satVaporPressureKpa(T) {
+      return 0.61094 * Math.exp((17.625 * T) / (T + 243.04));
+    }
+    function omegaFromDbRh(Tdb, rhPct, P = 101.325) {
+      const pv = (rhPct / 100.0) * satVaporPressureKpa(Tdb);
+      return (0.621945 * pv) / (P - pv);
+    }
+    function omegaFromDbWb(Tdb, Twb, P = 101.325) {
+      const pwsWb = satVaporPressureKpa(Twb);
+      const wsWb = (0.621945 * pwsWb) / (P - pwsWb);
+      const num = (2501.0 - 2.326 * Twb) * wsWb - 1.006 * (Tdb - Twb);
+      const den = 2501.0 + 1.86 * Tdb - 4.186 * Twb;
+      return Math.max(0.0, num / den);
+    }
+    // Stull (2011) wet-bulb approximation from T (°C) and RH (%)
+    function calcWetBulbStull(T, rh) {
+      return T * Math.atan(0.151977 * Math.sqrt(rh + 8.313659))
+           + Math.atan(T + rh)
+           - Math.atan(rh - 1.676331)
+           + 0.00391838 * Math.pow(rh, 1.5) * Math.atan(0.023101 * rh)
+           - 4.686035;
+    }
+    function swameeJain(Re, eps, D) {
+      if (Re < 2300) return 64 / Math.max(Re, 1);
+      const term = eps / (3.7 * D) + 5.74 / Math.pow(Re, 0.9);
+      return 0.25 / Math.pow(Math.log10(term), 2);
+    }
+    function nextIecMotorKw(shaftKw) {
+      const sizes = [0.37, 0.55, 0.75, 1.1, 1.5, 2.2, 3.0, 4.0, 5.5, 7.5, 11.0, 15.0, 18.5, 22.0, 30.0];
+      return sizes.find(s => s >= shaftKw) || Math.ceil(shaftKw);
+    }
+
+    async function fetchCityClimate() {
+      const city = document.getElementById("cityInput").value.trim();
+      const status = document.getElementById("cityStatus");
+      const btn = document.getElementById("fetchBtn");
+      if (!city) return;
+
+      status.className = "city-status";
+      status.textContent = `Searching "${city}" and loading 8,760 hourly climate points...`;
+      btn.disabled = true;
+
+      try {
+        const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`);
+        if (!geoRes.ok) throw new Error("Geocoding failed");
+        const geoData = await geoRes.json();
+        if (!geoData.results || geoData.results.length === 0) {
+          throw new Error(`City "${city}" not found`);
+        }
+
+        const loc = geoData.results[0];
+        currentCityLabel = `${loc.name}${loc.country ? ", " + loc.country : ""}`;
+
+        // Fetch full prior calendar year (2025) hourly DB & RH to derive 0.4% (99.6th percentile) ASHRAE-style peaks
+        const archUrl = `https://archive-api.open-meteo.com/v1/archive?latitude=${loc.latitude}&longitude=${loc.longitude}&start_date=2025-01-01&end_date=2025-12-31&hourly=temperature_2m,relative_humidity_2m&timezone=auto`;
+        const archRes = await fetch(archUrl);
+        if (!archRes.ok) throw new Error("Climate archive unavailable");
+        const archData = await archRes.json();
+
+        const temps = archData.hourly.temperature_2m;
+        const rhs = archData.hourly.relative_humidity_2m;
+        const pairs = [];
+        for (let i = 0; i < temps.length; i++) {
+          if (temps[i] !== null && rhs[i] !== null) {
+            pairs.push({ db: temps[i], rh: rhs[i], wb: calcWetBulbStull(temps[i], rhs[i]) });
+          }
+        }
+        if (pairs.length < 100) throw new Error("Insufficient hourly data");
+
+        const byDb = [...pairs].sort((a, b) => a.db - b.db);
+        const byWb = [...pairs].sort((a, b) => a.wb - b.wb);
+        const idx996 = Math.min(pairs.length - 1, Math.floor(pairs.length * 0.996));
+
+        const peakDb = byDb[idx996].db;
+        const mcwb = byDb[idx996].wb;
+        const peakWb = byWb[idx996].wb;
+        const mcdb = byWb[idx996].db;
+
+        document.getElementById("oaDbPeak").value = peakDb.toFixed(1);
+        document.getElementById("oaDbHumid").value = mcdb.toFixed(1);
+        document.getElementById("oaWbHumid").value = peakWb.toFixed(1);
+
+        status.className = "city-status ok";
+        status.textContent = `Loaded ${currentCityLabel}: 0.4% Peak ${peakDb.toFixed(1)} °C DB (${mcwb.toFixed(1)} °C MCWB) | Humid Peak ${peakWb.toFixed(1)} °C WB (${mcdb.toFixed(1)} °C DB)`;
+        calculate();
+      } catch (err) {
+        status.className = "city-status err";
+        status.textContent = `Could not auto-fetch (${err.message}). Enter DB/WB manually below.`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function calculate() {
+      const itKw = +document.getElementById("itKw").value;
+      const hdrLen = +document.getElementById("hdrLen").value;
+      const upsKw = +document.getElementById("upsKw").value;
+      const L = +document.getElementById("lenM").value;
+      const W = +document.getElementById("widM").value;
+      const H = +document.getElementById("htM").value;
+      const lightWm2 = +document.getElementById("lightWm2").value;
+      const people = +document.getElementById("people").value;
+      const ach = +document.getElementById("ach").value;
+
+      const activeCrah = Math.max(1, +document.getElementById("activeCrah").value);
+      const standbyCrah = Math.max(0, +document.getElementById("standbyCrah").value);
+      const activePumps = Math.max(1, +document.getElementById("activePumps").value);
+      const standbyPumps = Math.max(0, +document.getElementById("standbyPumps").value);
+
+      const oaDbPeak = +document.getElementById("oaDbPeak").value;
+      const oaDbHumid = +document.getElementById("oaDbHumid").value;
+      const oaWbHumid = +document.getElementById("oaWbHumid").value;
+      const tSup = +document.getElementById("tSup").value;
+      const roomRh = +document.getElementById("roomRh").value;
+      const tRet = +document.getElementById("tRet").value;
+      const fanPct = +document.getElementById("fanPct").value / 100.0;
+      const contPct = +document.getElementById("contPct").value / 100.0;
+
+      const chws = +document.getElementById("chws").value;
+      const chwr = +document.getElementById("chwr").value;
+      const brLen = +document.getElementById("brLen").value;
+      const eqKpa = +document.getElementById("eqKpa").value;
+      const pumpEff = +document.getElementById("pumpEff").value / 100.0;
+
+      const area = L * W;
+      const vol = area * H;
+
+      const dT_ext = Math.max(0, oaDbPeak - tSup);
+      const qWest = (0.45 * (L * H) * dT_ext) / 1000.0;
+      const qRoof = (0.35 * area * (dT_ext + 2.0)) / 1000.0;
+      const qIntWalls = (1.2 * ((L * H) + 2 * (W * H)) * 2.0) / 1000.0;
+      const qFloor = (1.2 * area * 2.0) / 1000.0;
+      const qEnv = qWest + qRoof + qIntWalls + qFloor;
+
+      const qLight = (lightWm2 * area) / 1000.0;
+      const qPeopleS = (people * 75.0) / 1000.0;
+      const qPeopleL = (people * 55.0) / 1000.0;
+      const qIntS = itKw + upsKw + qLight + qPeopleS;
+
+      const vOa = (ach * vol) / 3600.0;
+      const mOa = vOa * 1.2;
+      const qOaS = mOa * 1.005 * Math.max(0, oaDbPeak - tSup);
+      const wRoom = omegaFromDbRh(tSup, roomRh);
+      const wOaHumid = omegaFromDbWb(oaDbHumid, oaWbHumid);
+      const qOaL = mOa * 2501.0 * Math.max(0, wOaHumid - wRoom);
+
+      const rawSens = qEnv + qIntS + qOaS;
+      const fanHeat = rawSens * fanPct;
+      const sensWithFan = rawSens + fanHeat;
+      const totalLat = qPeopleL + qOaL;
+      const rawTotal = sensWithFan + totalLat;
+      const shr = sensWithFan / rawTotal;
+      const designKw = rawTotal * (1 + contPct);
+      const designTr = designKw / 3.517;
+
+      const dTAir = Math.max(1.0, tRet - tSup);
+      const vSupM3s = sensWithFan / (1.2 * 1.005 * dTAir);
+      const vSupCfm = vSupM3s * 2118.88;
+
+      const dTw = Math.max(1.0, chwr - chws);
+      const mWater = designKw / (4.186 * dTw);
+      const vWaterM3s = mWater / 1000.0;
+      const m3hr = mWater * 3.6;
+      const gpm = mWater * 15.8503;
+
+      // Branch pipe sized per active CRAH
+      const g = 9.81, nu = 1.307e-6, eps = 0.000045;
+      const branchFlowM3s = vWaterM3s / activeCrah;
+      const branchCandidates = [
+        { short: "DN 32", dMm: 35.1 },
+        { short: "DN 40", dMm: 40.9 },
+        { short: "DN 50", dMm: 52.5 },
+        { short: "DN 65", dMm: 62.7 },
+        { short: "DN 80", dMm: 77.9 },
+        { short: "DN 100", dMm: 102.3 }
+      ];
+      let brPipe = branchCandidates.find(b => (branchFlowM3s / (Math.PI * Math.pow(b.dMm/1000, 2) / 4)) <= 1.8) || branchCandidates[5];
+      const dBr = brPipe.dMm / 1000.0;
+      const vBr = branchFlowM3s / (Math.PI * dBr * dBr / 4.0);
+      const fBr = swameeJain(vBr * dBr / nu, eps, dBr);
+      const brLoss = (fBr * (brLen / dBr) + 4.4) * (vBr * vBr / (2 * g));
+      const eqHead = eqKpa / 9.81;
+
+      const pipes = [
+        { name: 'DN 50 (2")', short: 'DN 50', dMm: 52.5 },
+        { name: 'DN 65 (2.5")', short: 'DN 65', dMm: 62.7 },
+        { name: 'DN 80 (3")', short: 'DN 80', dMm: 77.9 },
+        { name: 'DN 100 (4")', short: 'DN 100', dMm: 102.3 },
+        { name: 'DN 125 (5")', short: 'DN 125', dMm: 128.2 },
+        { name: 'DN 150 (6")', short: 'DN 150', dMm: 154.1 }
+      ];
+
+      let bestPipe = null;
+      const pipeRows = pipes.map(p => {
+        const D = p.dMm / 1000.0;
+        const v = vWaterM3s / (Math.PI * D * D / 4.0);
+        const Re = v * D / nu;
+        const f = swameeJain(Re, eps, D);
+        const hdrLoss = (f * (hdrLen / D) + 13.0) * (v * v / (2 * g));
+        const desHead = (hdrLoss + brLoss + eqHead) * 1.15;
+        let status = "Acceptable", pillClass = "pill-amber";
+        if (v > 2.4) { status = "Too Fast (>2.4)"; pillClass = "pill-red"; }
+        else if (v < 0.8) { status = "Oversized (<0.8)"; pillClass = "pill-amber"; }
+        else if (v >= 1.0 && v <= 1.8) { status = "Optimal"; pillClass = "pill-green"; }
+        const rowObj = { ...p, v, Re, f, hdrLoss, desHead, status, pillClass };
+        if (!bestPipe && v <= 1.8) bestPipe = rowObj;
+        return rowObj;
+      });
+      if (!bestPipe) bestPipe = pipeRows[pipeRows.length - 1];
+
+      // Power per active pump
+      const flowPerPumpM3s = vWaterM3s / activePumps;
+      const flowPerPumpLs = mWater / activePumps;
+      const flowPerPumpM3hr = m3hr / activePumps;
+      const pHydPerPump = (1000 * g * flowPerPumpM3s * bestPipe.desHead) / 1000.0;
+      const pShaftPerPump = pHydPerPump / pumpEff;
+      const motorKwPerPump = nextIecMotorKw(pShaftPerPump);
+
+      // Update KPIs & Titles
+      document.getElementById("kpiCapKw").textContent = designKw.toFixed(1) + " kW";
+      document.getElementById("kpiCapTr").textContent = designTr.toFixed(1) + " TR (incl. contingency)";
+      document.getElementById("kpiAir").textContent = Math.round(vSupCfm).toLocaleString() + " CFM";
+      document.getElementById("kpiShr").textContent = `SHR ${shr.toFixed(3)} (${vSupM3s.toFixed(2)} m³/s)`;
+      document.getElementById("kpiFlowLs").textContent = mWater.toFixed(2) + " L/s";
+      document.getElementById("kpiFlowGpm").textContent = gpm.toFixed(1) + " GPM | " + m3hr.toFixed(1) + " m³/hr";
+      document.getElementById("kpiHead").textContent = bestPipe.short + " @ " + bestPipe.desHead.toFixed(1) + " m";
+      document.getElementById("kpiMotor").textContent = `${activePumps}+${standbyPumps} × ${motorKwPerPump.toFixed(1)} kW IEC (${flowPerPumpLs.toFixed(2)} L/s ea)`;
+
+      // Load Table
+      document.getElementById("loadTableBody").innerHTML = `
+        <tr><td>Envelope Conduction</td><td>${qEnv.toFixed(2)}</td><td>0.00</td></tr>
+        <tr><td>IT Racks + UPS</td><td>${(itKw + upsKw).toFixed(2)}</td><td>0.00</td></tr>
+        <tr><td>Lighting + Occupancy</td><td>${(qLight + qPeopleS).toFixed(2)}</td><td>${qPeopleL.toFixed(3)}</td></tr>
+        <tr><td>Outdoor Air (${ach} ACH)</td><td>${qOaS.toFixed(2)}</td><td>${qOaL.toFixed(3)}</td></tr>
+        <tr><td>CRAH Fan Heat (${(fanPct*100).toFixed(0)}%)</td><td>${fanHeat.toFixed(2)}</td><td>0.00</td></tr>
+        <tr style="font-weight:700;background:#f8fafc;"><td>Raw Subtotal</td><td>${sensWithFan.toFixed(2)}</td><td>${totalLat.toFixed(3)}</td></tr>
+      `;
+      document.getElementById("crahSplitNote").textContent =
+        `${activeCrah} Active + ${standbyCrah} Standby CRAH Split (incl. contingency): ${(designKw/activeCrah).toFixed(1)} kW / ${Math.round((vSupCfm * (1 + contPct))/activeCrah).toLocaleString()} CFM / ${(mWater/activeCrah).toFixed(2)} L/s per active unit.`;
+
+      document.getElementById("selectionSummary").innerHTML =
+        `<strong>Header &amp; Branches:</strong> ${bestPipe.name} (${bestPipe.v.toFixed(2)} m/s) → ${brPipe.short} (${vBr.toFixed(2)} m/s)<br>` +
+        `<strong>Pump Config (${activePumps} Active + ${standbyPumps} Standby):</strong> ${flowPerPumpM3hr.toFixed(1)} m³/hr (${flowPerPumpLs.toFixed(2)} L/s) per pump @ <strong>${bestPipe.desHead.toFixed(1)} m</strong><br>` +
+        `<strong>Per-Pump Motor:</strong> ${pShaftPerPump.toFixed(2)} kW shaft → <strong>${motorKwPerPump.toFixed(1)} kW IEC VFD Motor</strong>`;
+
+      document.getElementById("pipeTableBody").innerHTML = pipeRows.map(r => `
+        <tr class="${r.name === bestPipe.name ? 'selected-row' : ''}">
+          <td>${r.name}</td>
+          <td>${r.dMm.toFixed(1)}</td>
+          <td>${r.v.toFixed(2)}</td>
+          <td>${r.f.toFixed(4)}</td>
+          <td>${r.hdrLoss.toFixed(2)}</td>
+          <td>${r.desHead.toFixed(2)}</td>
+          <td><span class="pill ${r.pillClass}">${r.status}</span></td>
+        </tr>
+      `).join("");
+
+      drawCurve(m3hr, bestPipe.desHead);
+      drawLivePid({
+        cityLabel: currentCityLabel,
+        designKw, designTr, chws, chwr, tSup, tRet, roomRh,
+        mWater, hdrShort: bestPipe.short, hdrVel: bestPipe.v,
+        brShort: brPipe.short, desHead: bestPipe.desHead,
+        activeCrah, standbyCrah, activePumps, standbyPumps,
+        motorKwPerPump, flowPerPumpLs,
+        crahKw: designKw / activeCrah,
+        crahCfm: (vSupCfm * (1 + contPct)) / activeCrah,
+        crahLs: mWater / activeCrah
+      });
+    }
+
+    function drawLivePid(d) {
+      const svg = document.getElementById("livePidSvg");
+      const totalPumps = d.activePumps + d.standbyPumps;
+      const totalCrahs = d.activeCrah + d.standbyCrah;
+
+      // Dynamic vertical spacing so any combination of 1-4 pumps and 1-5 CRAHs fits cleanly
+      const pumpPitch = 82;
+      const crahPitch = 92;
+      const topPad = 76;
+      const pumpBlockH = totalPumps * pumpPitch + 75;
+      const crahBlockH = totalCrahs * crahPitch + 65;
+      const zoneBottom = Math.max(400, topPad + Math.max(pumpBlockH, crahBlockH));
+      const returnY = zoneBottom - 36;
+      const fy = zoneBottom + 18;
+      const svgH = zoneBottom + 158;
+
+      svg.setAttribute("viewBox", `0 0 1140 ${svgH}`);
+
+      const supplyHeaderY = 165;
+
+      // Build Pump Branches dynamically
+      let pumpSvg = "";
+      const pStartY = 118;
+      const firstPumpY = pStartY;
+      let lastPumpY = firstPumpY;
+      for (let i = 0; i < totalPumps; i++) {
+        const py = pStartY + i * pumpPitch;
+        lastPumpY = py;
+        const isStdby = i >= d.activePumps;
+        const tag = `P-0${i+1}`;
+        const vfdTag = `VFD-P${i+1}`;
+        const roleTxt = isStdby ? "(Standby)" : (d.activePumps === 1 ? "(Lead)" : "(Active)");
+        pumpSvg += `
+          <line x1="250" y1="${py}" x2="485" y2="${py}" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#arrB)"/>
+          <use href="#vIso" x="275" y="${py}"/><use href="#vStr" x="303" y="${py}"/>
+          <use href="#pmp" x="352" y="${py}"/><use href="#vNrv" x="408" y="${py}"/><use href="#vIso" x="444" y="${py}"/>
+          <rect x="330" y="${py-46}" width="44" height="17" rx="3" fill="${isStdby ? '#fef3c7' : '#dcfce7'}" stroke="${isStdby ? '#b45309' : '#15803d'}" stroke-width="1.3"/>
+          <text x="352" y="${py-34}" text-anchor="middle" font-size="8" font-weight="700" fill="${isStdby ? '#92400e' : '#14532d'}">${vfdTag}</text>
+          <line x1="352" y1="${py-29}" x2="352" y2="${py-13}" stroke="#15803d" stroke-width="1.1" stroke-dasharray="3,2"/>
+          <text x="352" y="${py+24}" text-anchor="middle" font-size="8.5" font-weight="700">${tag} ${roleTxt} ${d.motorKwPerPump.toFixed(1)} kW (${d.flowPerPumpLs.toFixed(2)} L/s)</text>
+        `;
+      }
+      const expY = lastPumpY + 58;
+
+      // Build CRAH Branches dynamically
+      let crahSvg = "";
+      const cStartY = 80;
+      const firstCrahSupY = cStartY + 18;
+      let lastCrahSupY = firstCrahSupY;
+      let lastCrahRetY = cStartY + 46;
+      for (let j = 0; j < totalCrahs; j++) {
+        const cy = cStartY + j * crahPitch;
+        const supY = cy + 18;
+        const retY = cy + 48;
+        lastCrahSupY = supY;
+        lastCrahRetY = retY;
+        const isStdby = j >= d.activeCrah;
+        const cTag = `CRAH-0${j+1}`;
+        crahSvg += `
+          <line x1="760" y1="${supY}" x2="855" y2="${supY}" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arrB)"/>
+          <use href="#vIso" x="795" y="${supY}"/>
+          <text x="795" y="${supY-10}" text-anchor="middle" font-size="7.8" font-weight="700" fill="#1d4ed8">${d.brShort}</text>
+          <rect x="855" y="${cy}" width="112" height="66" rx="4" fill="${isStdby ? '#f1f5f9' : '#eff6ff'}" stroke="${isStdby ? '#475569' : '#1e3a8a'}" stroke-width="1.7" ${isStdby ? 'stroke-dasharray="4,2"' : ''}/>
+          <text x="911" y="${cy+17}" text-anchor="middle" font-size="10" font-weight="700" fill="${isStdby ? '#334155' : '#1e3a8a'}">${cTag} ${isStdby ? '(N+1 Stdby)' : '(Active)'}</text>
+          <text x="911" y="${cy+30}" text-anchor="middle" font-size="8.2" fill="#334155">${d.crahKw.toFixed(1)} kW | ${Math.round(d.crahCfm).toLocaleString()} CFM</text>
+          <text x="911" y="${cy+42}" text-anchor="middle" font-size="8.2" fill="#334155">${d.crahLs.toFixed(2)} L/s CHW</text>
+          <text x="911" y="${cy+56}" text-anchor="middle" font-size="7.6" font-weight="600" fill="#15803d">TT-A${j+1} (${d.tSup}°C) / TT-R${j+1} (${d.tRet}°C)</text>
+          <line x1="967" y1="${retY}" x2="1084" y2="${retY}" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="6,3" marker-end="url(#arrR)"/>
+          <use href="#vTcv" x="998" y="${retY}"/><use href="#vBv" x="1034" y="${retY}"/><use href="#vIso" x="1062" y="${retY}"/>
+          <text x="998" y="${retY+16}" text-anchor="middle" font-size="7.3" font-weight="700">TCV-0${j+1}</text>
+          <text x="1034" y="${retY+16}" text-anchor="middle" font-size="7.3" font-weight="700">BV-0${j+1}</text>
+        `;
+      }
+
+      svg.innerHTML = `
+        <defs>
+          <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#1d4ed8"/></marker>
+          <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#dc2626"/></marker>
+          <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#15803d"/></marker>
+          <g id="vIso"><polygon points="-7,-5 0,0 -7,5" fill="#fff" stroke="#0f172a" stroke-width="1.4"/><polygon points="7,-5 0,0 7,5" fill="#fff" stroke="#0f172a" stroke-width="1.4"/><line x1="0" y1="-7" x2="0" y2="7" stroke="#0f172a" stroke-width="1.4"/></g>
+          <g id="vNrv"><polygon points="-7,-5 0,0 -7,5" fill="#0f172a" stroke="#0f172a" stroke-width="1.3"/><polygon points="7,-5 0,0 7,5" fill="#fff" stroke="#0f172a" stroke-width="1.3"/><line x1="7" y1="-6" x2="7" y2="6" stroke="#0f172a" stroke-width="1.8"/></g>
+          <g id="vTcv"><polygon points="-7,-5 0,0 -7,5" fill="#fff" stroke="#0f172a" stroke-width="1.4"/><polygon points="7,-5 0,0 7,5" fill="#fff" stroke="#0f172a" stroke-width="1.4"/><line x1="0" y1="0" x2="0" y2="-11" stroke="#0f172a" stroke-width="1.4"/><rect x="-6" y="-19" width="12" height="8" rx="1.5" fill="#fef3c7" stroke="#0f172a" stroke-width="1.2"/><text x="0" y="-12.5" text-anchor="middle" font-size="7" font-weight="700">M</text></g>
+          <g id="vBv"><polygon points="-7,-5 0,0 -7,5" fill="#fff" stroke="#0f172a" stroke-width="1.4"/><polygon points="7,-5 0,0 7,5" fill="#fff" stroke="#0f172a" stroke-width="1.4"/><line x1="0" y1="0" x2="0" y2="-9" stroke="#0f172a" stroke-width="1.4"/><line x1="-5" y1="-9" x2="5" y2="-9" stroke="#0f172a" stroke-width="1.8"/></g>
+          <g id="vStr"><line x1="-8" y1="0" x2="8" y2="0" stroke="#0f172a" stroke-width="2"/><line x1="-2" y1="0" x2="-7" y2="9" stroke="#0f172a" stroke-width="1.8"/><line x1="-10" y1="9" x2="-4" y2="9" stroke="#0f172a" stroke-width="1.8"/></g>
+          <g id="pmp"><circle cx="0" cy="0" r="13" fill="#eff6ff" stroke="#0f172a" stroke-width="1.8"/><polygon points="-5,-7 9,0 -5,7" fill="#1d4ed8"/></g>
+        </defs>
+
+        <rect x="2" y="2" width="1136" height="${svgH-4}" fill="#fff" stroke="#0f172a" stroke-width="1.5"/>
+        <text x="16" y="23" font-size="13" font-weight="700" fill="#0f172a">CHILLED-WATER P&amp;ID — ${d.designKw.toFixed(1)} kW (${d.designTr.toFixed(1)} TR) PRECISION COOLING PLANT</text>
+        <text x="1124" y="23" text-anchor="end" font-size="10" font-weight="600" fill="#475569">${d.cityLabel} | ${d.hdrShort} Header | ${d.activeCrah}+${d.standbyCrah} CRAH | ${d.activePumps}+${d.standbyPumps} Pumps</text>
+
+        <!-- Zone Boxes -->
+        <rect x="14" y="34" width="194" height="${zoneBottom-22}" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5,3"/>
+        <text x="111" y="50" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">1. OUTDOOR CHILLER</text>
+        <rect x="218" y="34" width="295" height="${zoneBottom-22}" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5,3"/>
+        <text x="365" y="50" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">2. PUMP SKID (${d.activePumps}+${d.standbyPumps}) &amp; EXP. TANK</text>
+        <rect x="523" y="34" width="202" height="${zoneBottom-22}" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5,3"/>
+        <text x="624" y="50" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">3. ${d.hdrShort} HEADERS</text>
+        <rect x="735" y="34" width="391" height="${zoneBottom-22}" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5,3"/>
+        <text x="930" y="50" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">4. SERVER ROOM (${d.activeCrah}+${d.standbyCrah} CRAH UNITS)</text>
+
+        <!-- Chiller CH-01 -->
+        <rect x="34" y="135" width="132" height="155" rx="5" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>
+        <text x="100" y="190" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">CH-01</text>
+        <text x="100" y="207" text-anchor="middle" font-size="10" font-weight="600" fill="#1e3a8a">Air-Cooled Chiller</text>
+        <text x="100" y="223" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">${d.designKw.toFixed(1)} kW (${d.designTr.toFixed(1)} TR)</text>
+        <text x="100" y="240" text-anchor="middle" font-size="9.5" fill="#1e3a8a">CHWS ${d.chws.toFixed(1)}°C / CHWR ${d.chwr.toFixed(1)}°C</text>
+
+        <!-- CHWS out of Chiller -->
+        <line x1="166" y1="${supplyHeaderY}" x2="250" y2="${supplyHeaderY}" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrB)"/>
+        <circle cx="185" cy="116" r="13" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+        <text x="185" y="119" text-anchor="middle" font-size="8" font-weight="700" fill="#14532d">FS-01</text>
+        <line x1="185" y1="${supplyHeaderY}" x2="185" y2="129" stroke="#15803d" stroke-width="1.2" stroke-dasharray="3,2"/>
+        <circle cx="216" cy="116" r="13" fill="#fff" stroke="#0f172a" stroke-width="1.3"/>
+        <text x="216" y="115" text-anchor="middle" font-size="7.5" font-weight="700">TT-01</text>
+        <text x="216" y="124" text-anchor="middle" font-size="7">${d.chws.toFixed(1)}°</text>
+        <line x1="216" y1="${supplyHeaderY}" x2="216" y2="129" stroke="#15803d" stroke-width="1.2" stroke-dasharray="3,2"/>
+
+        <!-- CHWR Return to Chiller -->
+        <polyline points="760,${returnY} 85,${returnY} 85,290" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="8,4" marker-end="url(#arrR)"/>
+        <use href="#vStr" x="112" y="${returnY}"/>
+        <text x="112" y="${returnY+17}" text-anchor="middle" font-size="8.5" font-weight="700">STR-01</text>
+        <circle cx="44" cy="318" r="13" fill="#fff" stroke="#0f172a" stroke-width="1.3"/>
+        <text x="44" y="317" text-anchor="middle" font-size="7.5" font-weight="700">TT-02</text>
+        <text x="44" y="326" text-anchor="middle" font-size="7">${d.chwr.toFixed(1)}°</text>
+        <line x1="85" y1="318" x2="57" y2="318" stroke="#15803d" stroke-width="1.2" stroke-dasharray="3,2"/>
+        <text x="240" y="${returnY+16}" font-size="9.5" font-weight="700" fill="#dc2626">CHWR (${d.chwr.toFixed(1)}°C) — ${d.hdrShort} Return</text>
+
+        <!-- Pump Suction & Discharge Vertical Headers -->
+        <line x1="250" y1="${Math.min(firstPumpY, supplyHeaderY)}" x2="250" y2="${expY}" stroke="#1d4ed8" stroke-width="3"/>
+        <rect x="288" y="${expY-20}" width="38" height="40" rx="13" fill="#e0f2fe" stroke="#0f172a" stroke-width="1.5"/>
+        <text x="307" y="${expY-3}" text-anchor="middle" font-size="8" font-weight="700">EXP</text>
+        <text x="307" y="${expY+9}" text-anchor="middle" font-size="8" font-weight="700">TANK</text>
+        <line x1="250" y1="${expY}" x2="288" y2="${expY}" stroke="#1d4ed8" stroke-width="2"/>
+        ${pumpSvg}
+        <line x1="485" y1="${firstPumpY}" x2="485" y2="${Math.max(lastPumpY, supplyHeaderY)}" stroke="#1d4ed8" stroke-width="3"/>
+
+        <!-- Main Supply Header -->
+        <line x1="485" y1="${supplyHeaderY}" x2="760" y2="${supplyHeaderY}" stroke="#1d4ed8" stroke-width="3.2" marker-end="url(#arrB)"/>
+        <text x="624" y="${supplyHeaderY-20}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d4ed8">${d.hdrShort} CHWS (${d.chws.toFixed(1)}°C)</text>
+        <text x="624" y="${supplyHeaderY-8}" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1d4ed8">${d.mWater.toFixed(2)} L/s | ${d.hdrVel.toFixed(2)} m/s | ${d.desHead.toFixed(1)} m</text>
+
+        <!-- DPT-01 & Signal -->
+        <line x1="585" y1="${supplyHeaderY}" x2="585" y2="${returnY}" stroke="#0f172a" stroke-width="1.4"/>
+        <circle cx="585" cy="${Math.round((supplyHeaderY+returnY)/2)}" r="17" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+        <text x="585" y="${Math.round((supplyHeaderY+returnY)/2)-2}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#14532d">DPT-01</text>
+        <text x="585" y="${Math.round((supplyHeaderY+returnY)/2)+8}" text-anchor="middle" font-size="6.8" fill="#14532d">Diff Press</text>
+        <polyline points="568,${Math.round((supplyHeaderY+returnY)/2)} 540,${Math.round((supplyHeaderY+returnY)/2)} 540,62 352,62 352,72" fill="none" stroke="#15803d" stroke-width="1.3" stroke-dasharray="4,2" marker-end="url(#arrG)"/>
+        <text x="448" y="58" text-anchor="middle" font-size="8" font-weight="700" fill="#15803d">BMS DPT-01 → VFD Loop</text>
+
+        <!-- Auto-Bypass -->
+        <line x1="678" y1="${supplyHeaderY}" x2="678" y2="${returnY}" stroke="#64748b" stroke-width="1.6" stroke-dasharray="3,2"/>
+        <use href="#vIso" x="678" y="${Math.round((supplyHeaderY+returnY)/2)}"/>
+        <text x="678" y="${Math.round((supplyHeaderY+returnY)/2)+24}" text-anchor="middle" font-size="8" font-weight="700" fill="#334155">Auto-Bypass</text>
+
+        <!-- CRAH Manifolds & Units -->
+        <line x1="760" y1="${Math.min(firstCrahSupY, supplyHeaderY)}" x2="760" y2="${lastCrahSupY}" stroke="#1d4ed8" stroke-width="3"/>
+        <line x1="1084" y1="${cStartY+48}" x2="1084" y2="${returnY}" stroke="#dc2626" stroke-width="3" stroke-dasharray="8,4"/>
+        <line x1="1084" y1="${returnY}" x2="760" y2="${returnY}" stroke="#dc2626" stroke-width="3" stroke-dasharray="8,4" marker-end="url(#arrR)"/>
+        ${crahSvg}
+
+        <!-- HT-01 -->
+        <circle cx="911" cy="${returnY-10}" r="16" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+        <text x="911" y="${returnY-12}" text-anchor="middle" font-size="8" font-weight="700" fill="#14532d">HT-01</text>
+        <text x="911" y="${returnY-2}" text-anchor="middle" font-size="7" fill="#14532d">${d.roomRh}% RH</text>
+
+        <!-- 3-Panel Engineering Footer: Symbol Legend | Text Legend | Ajsal Nizar Title Block -->
+        <!-- Box 1: Symbol Legend (x=14..409) -->
+        <rect x="14" y="${fy}" width="395" height="128" fill="#ffffff" stroke="#0f172a" stroke-width="1.3"/>
+        <text x="24" y="${fy+16}" font-size="9.5" font-weight="700" fill="#0f172a">SYMBOL LEGEND &amp; LINE TYPES</text>
+        <line x1="14" y1="${fy+22}" x2="409" y2="${fy+22}" stroke="#0f172a" stroke-width="0.9"/>
+
+        <line x1="24" y1="${fy+38}" x2="54" y2="${fy+38}" stroke="#1d4ed8" stroke-width="3"/><text x="61" y="${fy+41}" font-size="8.2">CHWS (${d.chws.toFixed(1)}°C Supply)</text>
+        <line x1="24" y1="${fy+58}" x2="54" y2="${fy+58}" stroke="#dc2626" stroke-width="3" stroke-dasharray="6,3"/><text x="61" y="${fy+61}" font-size="8.2">CHWR (${d.chwr.toFixed(1)}°C Return)</text>
+        <line x1="24" y1="${fy+78}" x2="54" y2="${fy+78}" stroke="#15803d" stroke-width="1.4" stroke-dasharray="4,2"/><text x="61" y="${fy+81}" font-size="8.2">BMS Control Signal</text>
+        <use href="#vStr" x="39" y="${fy+98}"/><text x="61" y="${fy+101}" font-size="8.2">STR (Y-Strainer)</text>
+        <use href="#pmp" x="39" y="${fy+116}" transform="scale(0.65)" transform-origin="39 ${fy+116}"/><text x="61" y="${fy+119}" font-size="8.2">Centrifugal Pump (VFD)</text>
+
+        <use href="#vIso" x="218" y="${fy+38}"/><text x="234" y="${fy+41}" font-size="8.2">Isolation / Butterfly Valve</text>
+        <use href="#vNrv" x="218" y="${fy+58}"/><text x="234" y="${fy+61}" font-size="8.2">NRV (Check Valve)</text>
+        <use href="#vTcv" x="218" y="${fy+82}"/><text x="234" y="${fy+83}" font-size="8.2">TCV (2-Way Motorized Valve)</text>
+        <use href="#vBv" x="218" y="${fy+103}"/><text x="234" y="${fy+105}" font-size="8.2">BV (Balancing Valve)</text>
+        <circle cx="218" cy="${fy+118}" r="7" fill="#dcfce7" stroke="#15803d" stroke-width="1.1"/><text x="218" y="${fy+120.5}" text-anchor="middle" font-size="5.5" font-weight="700">TT</text><text x="234" y="${fy+121}" font-size="8.2">Field Sensor (TT/DPT/FS/HT)</text>
+
+        <!-- Box 2: Abbreviations & Text Legend (x=419..754) -->
+        <rect x="419" y="${fy}" width="335" height="128" fill="#ffffff" stroke="#0f172a" stroke-width="1.3"/>
+        <text x="429" y="${fy+16}" font-size="9.5" font-weight="700" fill="#0f172a">ABBREVIATIONS &amp; TEXT LEGEND</text>
+        <line x1="419" y1="${fy+22}" x2="754" y2="${fy+22}" stroke="#0f172a" stroke-width="0.9"/>
+
+        <text x="429" y="${fy+38}" font-size="7.8"><tspan font-weight="700">CHWS/R:</tspan> Chilled Water Sup/Ret</text>
+        <text x="429" y="${fy+54}" font-size="7.8"><tspan font-weight="700">CRAH:</tspan> Computer Room Air Handler</text>
+        <text x="429" y="${fy+70}" font-size="7.8"><tspan font-weight="700">BMS:</tspan> Building Mgmt. System</text>
+        <text x="429" y="${fy+86}" font-size="7.8"><tspan font-weight="700">VFD:</tspan> Variable Frequency Drive</text>
+        <text x="429" y="${fy+102}" font-size="7.8"><tspan font-weight="700">DPT:</tspan> Diff. Pressure Transmitter</text>
+        <text x="429" y="${fy+118}" font-size="7.8"><tspan font-weight="700">TT / HT:</tspan> Temp / Humidity Sensor</text>
+
+        <text x="595" y="${fy+38}" font-size="7.8"><tspan font-weight="700">FS:</tspan> Flow Switch (Interlock)</text>
+        <text x="595" y="${fy+54}" font-size="7.8"><tspan font-weight="700">TCV:</tspan> Temp. Control Valve</text>
+        <text x="595" y="${fy+70}" font-size="7.8"><tspan font-weight="700">BV:</tspan> Balancing Valve (DRV)</text>
+        <text x="595" y="${fy+86}" font-size="7.8"><tspan font-weight="700">NRV:</tspan> Non-Return Valve</text>
+        <text x="595" y="${fy+102}" font-size="7.8"><tspan font-weight="700">STR:</tspan> Y-Strainer</text>
+        <text x="595" y="${fy+118}" font-size="7.8"><tspan font-weight="700">DN / TR:</tspan> Nom. Dia / Ton Refrig.</text>
+
+        <!-- Box 3: Design Summary & Author Block (x=764..1126) -->
+        <rect x="764" y="${fy}" width="362" height="128" fill="#f8fafc" stroke="#0f172a" stroke-width="1.3"/>
+        <text x="774" y="${fy+16}" font-size="9.5" font-weight="700" fill="#0f172a">DESIGN SUMMARY &amp; TITLE BLOCK</text>
+        <line x1="764" y1="${fy+22}" x2="1126" y2="${fy+22}" stroke="#0f172a" stroke-width="0.9"/>
+        <line x1="764" y1="${fy+76}" x2="1126" y2="${fy+76}" stroke="#0f172a" stroke-width="0.9"/>
+        <line x1="955" y1="${fy+76}" x2="955" y2="${fy+128}" stroke="#0f172a" stroke-width="0.9"/>
+
+        <text x="774" y="${fy+38}" font-size="8.2" font-weight="700">Precision Cooling &amp; CHW Plant — ${d.cityLabel}</text>
+        <text x="774" y="${fy+53}" font-size="8">Duty: ${d.designKw.toFixed(1)} kW (${d.designTr.toFixed(1)} TR) | ${d.mWater.toFixed(2)} L/s @ ${d.desHead.toFixed(1)} m</text>
+        <text x="774" y="${fy+68}" font-size="8">Pumps: ${d.activePumps}+${d.standbyPumps} × ${d.motorKwPerPump.toFixed(1)} kW IEC | CRAH: ${d.activeCrah}+${d.standbyCrah}</text>
+
+        <text x="774" y="${fy+94}" font-size="8.2"><tspan font-weight="700">Engineered By:</tspan> Ajsal Nizar</text>
+        <text x="774" y="${fy+112}" font-size="8.2"><tspan font-weight="700">Sheet:</tspan> M-PID-01 (Schematic)</text>
+        <text x="965" y="${fy+94}" font-size="8.2"><tspan font-weight="700">Piping:</tspan> ${d.hdrShort} / ${d.brShort}</text>
+        <text x="965" y="${fy+112}" font-size="8.2"><tspan font-weight="700">Standard:</tspan> ASHRAE TC 9.9</text>
+      `;
+    }
+
+    function downloadPidSvg() {
+      const svg = document.getElementById("livePidSvg");
+      const serializer = new XMLSerializer();
+      const source = '<?xml version="1.0" encoding="UTF-8"?>\n' + serializer.serializeToString(svg);
+      const blob = new Blob([source], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Generated_CHW_PID_Schematic.svg";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function drawCurve(qOp, hOp) {
+      const svg = document.getElementById("curveSvg");
+      const qMax = Math.max(30, qOp * 1.45);
+      const hMax = Math.max(25, hOp * 1.5);
+      const x0 = 45, y0 = 180, w = 395, h = 150;
+      const toX = q => x0 + (q / qMax) * w;
+      const toY = head => y0 - (head / hMax) * h;
+
+      let pts = [];
+      for (let i = 0; i <= 25; i++) {
+        const q = (qMax * i) / 25;
+        const head = hOp * Math.pow(q / Math.max(qOp, 0.1), 2);
+        if (head <= hMax * 1.05) pts.push(`${toX(q).toFixed(1)},${toY(head).toFixed(1)}`);
+      }
+      let pPts = [];
+      const hShut = hOp * 1.35;
+      for (let i = 0; i <= 25; i++) {
+        const q = (qMax * i) / 25;
+        const head = hShut - (hShut - hOp) * Math.pow(q / Math.max(qOp, 0.1), 1.8);
+        if (head >= 0) pPts.push(`${toX(q).toFixed(1)},${toY(head).toFixed(1)}`);
+      }
+
+      const cx = toX(qOp), cy = toY(hOp);
+      svg.innerHTML = `
+        <line x1="${x0}" y1="${y0}" x2="${x0+w}" y2="${y0}" stroke="#334155" stroke-width="1.5"/>
+        <line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0-h}" stroke="#334155" stroke-width="1.5"/>
+        <polyline points="${pts.join(' ')}" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+        <polyline points="${pPts.join(' ')}" fill="none" stroke="#15803d" stroke-width="2.2" stroke-dasharray="5,3"/>
+        <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${y0}" stroke="#94a3b8" stroke-dasharray="3,3"/>
+        <line x1="${x0}" y1="${cy}" x2="${cx}" y2="${cy}" stroke="#94a3b8" stroke-dasharray="3,3"/>
+        <circle cx="${cx}" cy="${cy}" r="5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
+        <text x="${cx+8}" y="${cy-6}" font-size="10.5" font-weight="700" fill="#dc2626">Duty: ${qOp.toFixed(1)} m³/h @ ${hOp.toFixed(1)} m</text>
+        <text x="${x0+w/2}" y="204" text-anchor="middle" font-size="10.5" fill="#334155">Flow Rate Q (m³/hr)</text>
+        <text x="15" y="${y0-h/2}" text-anchor="middle" font-size="10.5" fill="#334155" transform="rotate(-90 15 ${y0-h/2})">Head H (m)</text>
+        <rect x="${x0+w-145}" y="5" width="142" height="28" rx="4" fill="#ffffff" fill-opacity="0.9" stroke="#e2e8f0" />
+        <text x="${x0+w-8}" y="17" text-anchor="end" font-size="9.5" fill="#1d4ed8" font-weight="700">― System Curve</text>
+        <text x="${x0+w-8}" y="29" text-anchor="end" font-size="9.5" fill="#15803d" font-weight="700">--- Pump Curve (Concept)</text>
+      `;
+    }
+
+    function resetDefaults() {
+      const defaults = {
+        itKw: 100, upsKw: 6, lenM: 10, widM: 8, htM: 3.5, lightWm2: 12, people: 2, ach: 0.3,
+        oaDbPeak: 46.0, oaDbHumid: 34.3, oaWbHumid: 28.8, tSup: 22.0, roomRh: 50, tRet: 34.0,
+        fanPct: 5, contPct: 10, chws: 7.0, chwr: 12.0, hdrLen: 60, brLen: 16, eqKpa: 120, pumpEff: 68,
+        activeCrah: 2, standbyCrah: 1, activePumps: 1, standbyPumps: 1
+      };
+      for (const [k, v] of Object.entries(defaults)) document.getElementById(k).value = v;
+      document.getElementById("cityInput").value = "Dammam";
+      currentCityLabel = "Dammam, Saudi Arabia";
+      document.getElementById("cityStatus").className = "city-status";
+      document.getElementById("cityStatus").textContent = "Using Dammam ASHRAE baseline (click Fetch for live 8,760-hr Open-Meteo data).";
+      calculate();
+    }
+
+    document.querySelectorAll("aside input:not(#cityInput), aside select").forEach(el => {
+      el.addEventListener("input", calculate);
+      el.addEventListener("change", calculate);
+    });
+    calculate();
+  </script>
+</body>
+</html>

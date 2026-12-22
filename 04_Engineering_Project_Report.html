@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Engineering Design &amp; Commissioning Project Report — 100 kW Server Room Precision Cooling</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 12mm 13mm;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #0f172a;
+      background: #e2e8f0;
+      font-size: 9.4pt;
+      line-height: 1.38;
+    }
+    .doc-page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 12px auto;
+      background: #ffffff;
+      padding: 12mm 13mm;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+      page-break-after: always;
+    }
+    .doc-page:last-child { page-break-after: auto; }
+    @media print {
+      body { background: #ffffff; }
+      .doc-page {
+        width: auto;
+        min-height: auto;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+    }
+    .doc-banner {
+      border: 1.5px solid #0f172a;
+      margin-bottom: 10px;
+    }
+    .doc-banner-top {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .doc-banner-top h1 { font-size: 13pt; font-weight: 700; }
+    .doc-banner-top .doc-no { font-size: 8.5pt; color: #cbd5e1; text-align: right; }
+    .doc-meta {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      font-size: 8.2pt;
+      background: #f8fafc;
+    }
+    .doc-meta div {
+      padding: 5px 8px;
+      border-right: 1px solid #cbd5e1;
+      border-top: 1px solid #cbd5e1;
+    }
+    .doc-meta div:last-child { border-right: none; }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .kpi-box {
+      border: 1px solid #cbd5e1;
+      border-left: 3.5px solid #1d4ed8;
+      background: #f8fafc;
+      padding: 7px 9px;
+      border-radius: 4px;
+    }
+    .kpi-box .k-lbl { font-size: 7.5pt; text-transform: uppercase; color: #475569; font-weight: 700; }
+    .kpi-box .k-val { font-size: 11pt; font-weight: 700; color: #0f172a; margin-top: 2px; }
+    .kpi-box .k-sub { font-size: 7.6pt; color: #475569; }
+    h2 {
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: #1e3a8a;
+      border-bottom: 1.5px solid #1e3a8a;
+      padding-bottom: 2px;
+      margin: 10px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    h3 { font-size: 9.5pt; font-weight: 700; color: #0f172a; margin: 7px 0 4px; }
+    p { margin-bottom: 5px; }
+    ul { margin-left: 16px; margin-bottom: 6px; }
+    li { margin-bottom: 2.5px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 8px;
+      font-size: 8.6pt;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 5px 7px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+    tr.highlight { background: #dcfce7; font-weight: 600; }
+    .callout {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid #1d4ed8;
+      padding: 7px 10px;
+      font-size: 8.6pt;
+      margin: 6px 0;
+    }
+    .pid-frame {
+      border: 1px solid #94a3b8;
+      padding: 6px;
+      background: #ffffff;
+      margin: 6px 0;
+    }
+    .pid-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .page-footer {
+      margin-top: 10px;
+      padding-top: 5px;
+      border-top: 1px solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      font-size: 7.8pt;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== PAGE 1 ==================== -->
+  <section class="doc-page">
+    <div class="doc-banner">
+      <div class="doc-banner-top">
+        <div>
+          <h1>ENGINEERING DESIGN &amp; COMMISSIONING PROJECT REPORT</h1>
+          <div style="font-size:9pt; color:#e2e8f0; margin-top:2px;">100 kW Server Room Precision Cooling &amp; Chilled-Water (CHW) Loop</div>
+        </div>
+        <div class="doc-no">
+          <strong>December 2026</strong>
+        </div>
+      </div>
+      <div class="doc-meta">
+        <div><strong>Location Basis:</strong> Dammam, KSA</div>
+        <div><strong>Standards:</strong> ASHRAE TC 9.9 &amp; Fundamentals</div>
+        <div><strong>Author:</strong> Ajsal Nizar (Mech. Eng.)</div>
+        <div><strong>Redundancy:</strong> 2+1 CRAH | 1+1 Pumps</div>
+      </div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-box">
+        <div class="k-lbl">Design Cooling Load</div>
+        <div class="k-val">127.49 kW</div>
+        <div class="k-sub">36.25 TR (incl. 10% margin)</div>
+      </div>
+      <div class="kpi-box">
+        <div class="k-lbl">Sensible Ratio &amp; Air</div>
+        <div class="k-val">SHR 0.990</div>
+        <div class="k-sub">16,803 CFM (7.93 m³/s)</div>
+      </div>
+      <div class="kpi-box">
+        <div class="k-lbl">CHW Flow Duty</div>
+        <div class="k-val">6.091 L/s</div>
+        <div class="k-sub">21.93 m³/hr | 96.54 GPM</div>
+      </div>
+      <div class="kpi-box">
+        <div class="k-lbl">Pump Selection</div>
+        <div class="k-val">18.32 m Head</div>
+        <div class="k-sub">KSB Etanorm 50-32-160 (2.2 kW)</div>
+      </div>
+    </div>
+
+    <h2>1. Executive Summary &amp; Climatic Design Basis</h2>
+    <p>This project report defines the thermal load sizing, chilled-water (CHW) loop hydraulics, commercial centrifugal pump selection, Piping &amp; Instrumentation Diagram (P&amp;ID), Building Management System (BMS) Sequence of Operations (SOO), and Site Acceptance Test (SAT) protocol for a <strong>100 kW server room</strong> operating in a harsh desert-coastal climate.</p>
+    <table>
+      <thead><tr><th>Parameter</th><th>Design Condition</th><th>Engineering Rationale</th></tr></thead>
+      <tbody>
+        <tr><td>Outdoor Peak Dry-Bulb (0.4% ASHRAE Dammam, WMO 404150)</td><td><strong>46.0 °C DB / 20.9 °C MCWB</strong></td><td>Governs peak envelope conduction, outdoor air sensible heat, and air-cooled condenser rating.</td></tr>
+        <tr><td>Outdoor Coastal Humidity Peak (0.4% Evaporation)</td><td><strong>28.8 °C WB / 34.3 °C MCDB</strong></td><td>Governs worst-case pressurization latent load; justifies <strong>Air-Cooled Chiller</strong> over cooling towers due to water scarcity and high wet-bulb peaks.</td></tr>
+        <tr><td>Indoor Target (ASHRAE TC 9.9 Class A1/A2 Recommended)</td><td><strong>22.0 °C Supply / 34.0 °C Return, 50% RH</strong></td><td>Maintains server inlet within recommended 18–27 °C, 40–60% RH envelope (ω = 0.00821 kg/kg) at ΔT<sub>air</sub> = 12.0 K.</td></tr>
+        <tr><td>Chilled-Water Temperatures (CHWS / CHWR)</td><td><strong>7.0 °C Supply / 12.0 °C Return (ΔT<sub>w</sub> = 5.0 K)</strong></td><td>Closed-loop distribution across 2 Active + 1 Standby (2+1) Computer Room Air Handler (CRAH) units.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>2. Cooling Load Breakdown &amp; Air-Side Sizing</h2>
+    <p>Room geometry: <code>10.0 m × 8.0 m × 3.5 m</code> (80.0 m² area, 280.0 m³ volume), pressurized with <strong>0.3 ACH</strong> filtered outdoor air (<code>84.0 m³/hr = 0.02333 m³/s = 0.0280 kg/s</code>) to prevent desert dust infiltration.</p>
+    <table>
+      <thead><tr><th>Load Component</th><th>Basis / Equation</th><th>Sensible (kW)</th><th>Latent (kW)</th></tr></thead>
+      <tbody>
+        <tr><td>Envelope Conduction (West Wall, Roof, 3 Partitions, Floor)</td><td>∑(U · A · ΔT<sub>equiv</sub>) — West U=0.45, Roof U=0.35, Int U=1.2</td><td>1.516</td><td>0.000</td></tr>
+        <tr><td>Information Technology (IT) Server Racks</td><td>20 racks × 5.0 kW/rack (100% sensible)</td><td>100.000</td><td>0.000</td></tr>
+        <tr><td>Uninterruptible Power Supply (UPS) + Lighting</td><td>UPS 6.0 kW + Lighting (12 W/m² × 80 m²)</td><td>6.960</td><td>0.000</td></tr>
+        <tr><td>Maintenance Occupancy</td><td>2 engineers (75 W sensible + 55 W latent each)</td><td>0.150</td><td>0.110</td></tr>
+        <tr><td>Outdoor Pressurization Air (Peak Dry vs. Humid Coastal)</td><td>Sensible @ 46.0 °C DB; Latent @ 28.8 °C WB (ω<sub>OA</sub>=0.02288 kg/kg)</td><td>0.675</td><td>1.027</td></tr>
+        <tr><td>CRAH Electronically Commutated (EC) Fan Heat</td><td>+5.0% on total raw sensible load (109.30 kW)</td><td>5.465</td><td>0.000</td></tr>
+        <tr style="background:#f8fafc; font-weight:700;"><td>Raw Cooling Subtotal (SHR = 114.77 ÷ 115.90 = 0.990)</td><td>High SHR confirms precision CRAH units required</td><td>114.767</td><td>1.137</td></tr>
+        <tr class="highlight"><td>Total Design Cooling Capacity (+10% Contingency)</td><td>115.90 kW × 1.10 (1 TR = 3.517 kW)</td><td colspan="2"><strong>127.49 kW (36.25 TR)</strong></td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <strong>Air-Side Selection Summary:</strong> Required supply airflow <em>V&#775;</em><sub>sup</sub> = 114.77 &divide; (1.2 &times; 1.005 &times; 12.0) = <strong>7.93 m<sup>3</sup>/s</strong> (<strong>16,803 CFM</strong>, or ~18,480 CFM with 10% margin). Split across <strong>2 Active + 1 Standby CRAH units</strong> (~63.75 kW / ~9,240 CFM each).
+    </div>
+    <div class="page-footer">
+      <span>100 kW Server Room Precision Cooling — Project Report</span>
+      <span>Page 1 of 4</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 2 ==================== -->
+  <section class="doc-page">
+    <h2>3. Chilled-Water (CHW) Loop Hydraulics &amp; Pipe Sizing</h2>
+    <p>At &Delta;<em>T</em><sub>w</sub> = 5.0 K (<em>c</em><sub>p,w</sub> = 4.186 kJ/(kg&middot;K)), required chilled-water flow is:</p>
+    <p style="margin-left:10px;"><strong>Main Header Flow:</strong> <em>m&#775;</em><sub>w</sub> = 127.49 &divide; (4.186 &times; 5.0) = <strong>6.091 kg/s = 6.091 L/s</strong> (<strong>21.93 m³/hr</strong> | <strong>96.54 GPM</strong>)<br />
+       <strong>CRAH Branch Flow (2 Active):</strong> 6.091 &divide; 2 = <strong>3.046 L/s</strong> (48.27 GPM per active CRAH)</p>
+
+    <h3>Main Header Pipe Diameter Comparison (Schedule 40 Carbon Steel, 60 m Supply + Return Run)</h3>
+    <table>
+      <thead><tr><th>Option</th><th>Inside Dia (mm)</th><th>Velocity (m/s)</th><th>Pipe Friction (m)</th><th>Fittings Loss (m)</th><th>Engineering Verdict</th></tr></thead>
+      <tbody>
+        <tr><td>DN 50 (2" NPS)</td><td>52.5</td><td>2.81</td><td>—</td><td>—</td><td>Rejected: Exceeds 2.4 m/s limit (noise, erosion, excessive head)</td></tr>
+        <tr><td>DN 65 (2.5" NPS)</td><td>62.7</td><td>1.97</td><td>4.07</td><td>2.58</td><td>Acceptable, but 2.7× higher header friction than DN 80</td></tr>
+        <tr class="highlight"><td>DN 80 (3" NPS)</td><td>77.9</td><td>1.28</td><td>1.38</td><td>1.09</td><td><strong>Selected:</strong> Quiet, inside 1.2–2.4 m/s, minimizes pump energy</td></tr>
+      </tbody>
+    </table>
+    <p><em>Active CRAH Branch Pipes:</em> <strong>DN 50 (2" Sch 40)</strong> carrying <code>3.046 L/s</code> yields <strong>1.41 m/s</strong> (ideal branch velocity).</p>
+
+    <h2>4. Index Circuit Head Loss &amp; Commercial Pump Selection</h2>
+    <p>Because the CHW loop is a <strong>closed pressurized circuit</strong>, static elevation head cancels out (<strong>0.0 m</strong>). Pump duty is calculated using the Darcy–Weisbach equation (&epsilon; = 0.045 mm) plus equipment pressure drops along the longest index circuit:</p>
+    <table>
+      <thead><tr><th>Index Circuit Element</th><th>Flow / Velocity Basis</th><th>Head Loss (m)</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>DN 80 Main Header Pipe Friction (<em>L</em> = 60 m, <em>f</em> = 0.0215)</td><td>6.091 L/s | 1.28 m/s</td><td>1.38</td><td>Darcy–Weisbach straight pipe loss</td></tr>
+        <tr><td>DN 80 Main Header Fittings (&Sigma;<em>K</em> = 13.0)</td><td>8 elbows, 2 tees, 4 iso, strainer, NRV</td><td>1.09</td><td>Minor loss coefficients</td></tr>
+        <tr><td>DN 50 Index CRAH Branch Pipe + Fittings (<em>L</em> = 16 m, &Sigma;<em>K</em> = 4.4)</td><td>3.046 L/s | 1.41 m/s</td><td>1.16</td><td>0.72 m pipe + 0.44 m fittings</td></tr>
+        <tr><td>Air-Cooled Chiller Evaporator Pressure Drop</td><td>45 kPa (Vendor basis)</td><td>4.60</td><td>Converted via 100 kPa ≈ 10.2 m</td></tr>
+        <tr><td>CRAH Cooling Coil Pressure Drop</td><td>35 kPa (Vendor basis)</td><td>3.60</td><td>Coil thermal transfer drop</td></tr>
+        <tr><td>2-Way Modulating Control Valve + Balancing Valve</td><td>40 kPa (Control authority)</td><td>4.10</td><td>Ensures stable modulating control</td></tr>
+        <tr style="background:#f8fafc; font-weight:700;"><td colspan="2">Raw Total Loop Head (<em>H</em><sub>raw</sub>)</td><td>15.93 m</td><td>Closed-loop static head = 0 m</td></tr>
+        <tr class="highlight"><td colspan="2">Design Pump Head (+15% Safety Margin, <em>H</em><sub>design</sub>)</td><td><strong>18.32 m</strong></td><td>Design Duty: <strong>21.93 m³/hr @ 18.32 m</strong></td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong>Pump &amp; Motor Verification:</strong><br />
+      • <strong>Hydraulic Power:</strong> <em>P</em><sub>hyd</sub> = (1000 &times; 9.81 &times; 0.006091 &times; 18.32) &divide; 1000 = <strong>1.095 kW</strong><br />
+      • <strong>Shaft Power (&eta;<sub>pump</sub> = 68%):</strong> <em>P</em><sub>shaft</sub> = 1.095 &divide; 0.68 = <strong>1.61 kW</strong> &rarr; Selected Standard IEC Motor: <strong>2.2 kW</strong> (next size above 1.5 kW to prevent overload).<br />
+      • <strong>Commercial Selection:</strong> <strong>1 + 1 (N+1) KSB Etanorm 50-32-160 (2-Pole, ~2900 RPM, EN 733 End-Suction, 2.2 kW + VFD)</strong>. <em>(Rejected Grundfos TP 50-180 as its 2900 RPM curve drops to ~10–12 m at 22 m³/hr.)</em>
+    </div>
+    <div class="page-footer">
+      <span>100 kW Server Room Precision Cooling — Project Report</span>
+      <span>Page 2 of 4</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 3 ==================== -->
+  <section class="doc-page">
+    <h2>5. Piping &amp; Instrumentation Diagram (P&amp;ID)</h2>
+    <p>System layout from Outdoor Air-Cooled Chiller (<code>CH-01</code>), through <code>1 + 1</code> VFD-driven chilled-water pumps and pressurization skid, to <code>2 + 1</code> Server Room CRAH units with 2-way modulating control and differential-pressure feedback:</p>
+    <div class="pid-frame">
+      <img src="03_PID_Reference_Diagram.png" alt="Chilled-Water P&ID Reference Diagram" />
+    </div>
+
+    <h3>Key Instrument &amp; Valve Schedule</h3>
+    <table>
+      <thead><tr><th>Tag ID</th><th>Instrument / Valve Type</th><th>Location &amp; Function</th></tr></thead>
+      <tbody>
+        <tr><td><strong>FS-01</strong></td><td>Paddle / Thermal Flow Switch</td><td>Chiller evaporator outlet; hard-interlocked to trip/prevent compressor start on zero water flow.</td></tr>
+        <tr><td><strong>DPT-01</strong></td><td>Differential Pressure Transmitter</td><td>Bridged across DN 80 Supply/Return headers (2/3 point); drives Pump VFD-P1/P2 speed PID loop.</td></tr>
+        <tr><td><strong>TT-01 / TT-02</strong></td><td>Chilled-Water Temp. Transmitters</td><td>Monitors Chiller CHWS (7.0 °C) and CHWR (12.0 °C) ΔT performance and chiller staging.</td></tr>
+        <tr><td><strong>TT-A1..A3 / HT-01</strong></td><td>Aisle Temp. &amp; Room Humidity Sensors</td><td>Controls CRAH 2-way modulating valves (<code>TCV-01..03</code>) and triggers ASHRAE TC 9.9 alarms (&gt;27 °C / &gt;60% RH).</td></tr>
+        <tr><td><strong>NRV-01 / NRV-02</strong></td><td>Non-Return (Check) Valves</td><td>Pump discharge lines; prevents reverse backflow through idle standby pump.</td></tr>
+        <tr><td><strong>BV-01..03</strong></td><td>Double Regulating Balancing Valves</td><td>CRAH branch returns; set during TAB commissioning to balance 3.05 L/s per active CRAH.</td></tr>
+      </tbody>
+    </table>
+    <div class="page-footer">
+      <span>100 kW Server Room Precision Cooling — Project Report</span>
+      <span>Page 3 of 4</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 4 ==================== -->
+  <section class="doc-page">
+    <h2>6. BMS Sequence of Operations (SOO)</h2>
+    <ul>
+      <li><strong>Part-Load Variable Flow Control:</strong> When IT load drops (e.g., 100 kW → 50 kW) and cold-aisle sensor <code>TT-A1</code> falls below <code>22.0 °C</code>, <code>TCV-01</code> throttles <strong>closed</strong> to restrict chilled water. Header differential pressure measured by <code>DPT-01</code> <strong>rises</strong>, signaling <code>VFD-P1</code> to <strong>slow down</strong>, maintaining differential pressure setpoint while saving cubic pump power (<em>P</em> &prop; <em>N</em><sup>3</sup>).</li>
+      <li><strong>Chiller Startup &amp; Freeze-Protection Interlock:</strong> BMS starts Lead Pump <code>P-01</code> first and verifies <code>FS-01</code> ("Flow Proven") before enabling Chiller <code>CH-01</code>. On shutdown, <code>P-01</code> remains running for <strong>2–3 minutes post-purge</strong> to flush residual sub-zero cold and prevent evaporator tube freezing.</li>
+      <li><strong>N + 1 Failover &amp; 7-Day Lead/Lag Rotation:</strong> Loss of <code>FS-01</code>, <code>VFD-P1</code> fault, or low <code>DPT-01</code> auto-trips <code>P-01</code> and starts Standby <code>P-02</code> within seconds (high <code>TT-A1</code> or fan fault auto-starts <code>CRAH-03</code>). Lead/Standby pumps and CRAHs auto-rotate every <strong>7 days</strong> to equalize wear and prevent mechanical seal/bearing seizure.</li>
+      <li><strong>Critical Thermal &amp; Humidity Alarms:</strong> If <code>TT-A1 &gt; 27.0 °C</code>, BMS issues a critical alarm, drives active <code>TCV</code>s to 100% open, ramps EC fans to 100%, and engages <code>CRAH-03</code>. If <code>HT-01 &gt; 60% RH</code>, BMS flags condensation risk, restricts humid OA intake, and engages dehumidification mode.</li>
+    </ul>
+
+    <h2>7. Site Acceptance Test (SAT) Commissioning Checklist</h2>
+    <table>
+      <thead><tr><th>Stage</th><th>Field Test / Activity</th><th>Acceptance Criteria</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1. Flushing</strong></td><td>Dynamic pipe flushing of DN 80/DN 50 headers (coils &amp; chiller bypassed)</td><td>Y-strainers clean; zero welding slag or debris before opening equipment valves.</td></tr>
+        <tr><td><strong>2. Hydrotest</strong></td><td>Hydrostatic pressure test at 1.5× working pressure (~6 bar min)</td><td>Zero pressure decay and zero joint/flange leaks over 2–4 hour hold test.</td></tr>
+        <tr><td><strong>3. Cold Checks</strong></td><td>Motor Megger insulation test, LOTO check, 1-second pump bump test</td><td>Verified shaft rotation matches casing arrow; VFD &amp; breaker trips confirmed.</td></tr>
+        <tr><td><strong>4. Loop Check</strong></td><td>End-to-end BMS calibration of TT, DPT, FS, HT, and TCV stroke</td><td>Field reference matches BMS HMI (±0.2 °C); fail-safe valve action verified.</td></tr>
+        <tr><td><strong>5. TAB</strong></td><td>Testing, Adjusting &amp; Balancing of BV-01..03 and CRAH EC fans</td><td>Active CRAH branches balanced to ~3.05 L/s (±5%) and ~9,240 CFM each.</td></tr>
+        <tr><td><strong>6. Burn-In &amp; Failover</strong></td><td>Live 100 kW portable load-bank heat test + simulated P-01 &amp; CRAH-01 trip</td><td>Cold-aisle holds 22 °C ± 1 °C; CHWS/R holds 7/12 °C; standby engages &lt;30 s.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="page-footer">
+      <span>100 kW Server Room Precision Cooling — Project Report</span>
+      <span>Page 4 of 4</span>
+    </div>
+  </section>
+
+</body>
+</html>
